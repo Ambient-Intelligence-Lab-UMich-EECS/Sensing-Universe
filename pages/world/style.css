@@ -1,0 +1,375 @@
+/* A guide: the space in 3D on the left, each element the papers sense through
+   outlined when pointed at or picked; on the right, from an element to its
+   papers to the paper. */
+:root {
+  /* LLAP's tokens (the user, 2026-11-14: "make the theme and style similar to the latest LLAP"): the night (dark) is the
+     default, the blueprint's look; the day (light) when picked; the same names in both, so a switch recolours all */
+  color-scheme: dark;
+  --bg: #04070d;
+  --panel: #0b1322;
+  --card: #0d1626;
+  --ink: #eef3fb;
+  --ink-2: #c9d2df;
+  --muted: #9ba8bb;
+  --line: rgb(238 243 251 / 14%);
+  --line-strong: rgb(238 243 251 / 28%);
+  --well: #0b1322;
+  --accent: #d9f272;
+  --accent-soft: rgb(217 242 114 / 14%);
+  --second: #6b98ff;
+  --interf: #ff8a5b;
+  --ok: #d9f272;
+  --bad: #ff8a5b;
+  --sel: #eef3fb;
+  --sel-ink: #04070d;
+  --m-acoustic: #f39a4c; --m-rf: #74a5f6; --m-optical: #e2bd45; --m-magnetic: #bd90f2; --m-mechanical: #6fca80; --m-electric: #4ccdcb;
+  --display: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f6fa;
+  --panel: #ffffff;
+  --card: #ffffff;
+  --ink: #0c1424;
+  --ink-2: #303d52;
+  --muted: #566275;
+  --line: rgb(12 20 36 / 13%);
+  --line-strong: rgb(12 20 36 / 28%);
+  --well: #e9edf3;
+  --accent: #3f6b00;
+  --accent-soft: rgb(63 107 0 / 10%);
+  --second: #2b59d1;
+  --interf: #b3390a;
+  --ok: #3f6b00;
+  --bad: #b3390a;
+  --sel: #0c1424;
+  --sel-ink: #ffffff;
+  --m-acoustic: #c2570c; --m-rf: #2361c4; --m-optical: #9a7500; --m-magnetic: #8a3fc2; --m-mechanical: #2e8540; --m-electric: #0b8584;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--ink); }
+body { font: 15px/1.5 var(--body); margin: 0; -webkit-font-smoothing: antialiased; }
+.app { display: grid; gap: 18px; padding-block: 18px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); max-width: 1500px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--display); font-weight: 800; text-wrap: balance; margin: 0; letter-spacing: -0.02em; }
+h1 { font-size: 32px; line-height: 1.08; }
+h2 { font-size: 22px; }
+h3 { font-size: 15px; }
+p { margin: 0; }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--second); outline-offset: 3px; }
+
+.top { display: grid; gap: 14px; }
+.brand { display: grid; gap: 6px; }
+.brand p { color: var(--muted); max-width: 72ch; }
+/* day or night, as LLAP's page: one button by the title (or T) for the page and its 3-D space; the sun shows at night
+   (to go to the day), the moon by day */
+.brand-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.library-links { display: flex; gap: 18px; margin-inline: 12px auto; white-space: nowrap; font-size: 14px; font-weight: 550; }
+.library-links a { color: var(--ink-2); text-decoration: none; }
+.library-links a:hover, .library-links a:focus-visible { color: var(--second); text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 875px) {
+  .brand-row { flex-wrap: wrap; }
+  .brand-row #s2s-ws { order: 3; flex-basis: 100%; max-width: none; }
+}
+@media (max-width: 590px) {
+  .library-links { order: 2; flex-basis: 100%; margin: 0; font-size: 13px; }
+}
+#theme { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); cursor: pointer; transition: border-color 0.15s; }
+#theme:hover { border-color: var(--accent); }
+#theme svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#theme[data-now="light"] .sun, #theme[data-now="dark"] .moon { display: none; }
+/* the spaces wrap onto as many lines as they need: no scroll bar (the user, 2026-11-13: "no drag bar for the scenarios") */
+/* the spaces as icon tiles, in their groups: each group's label over its row of tiles */
+/* sixteen tiles in one row at 1400 px (76 px each, 12 px between groups) */
+.tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 12px; align-items: flex-start; } /* centred on the page, each wrapped row too (the user, 2026-11-17: "上面的菜单能不能重新居中一下") */
+.tab-group { display: grid; gap: 7px; min-width: 0; }
+.tg-label { font: 600 10.5px/1.2 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding: 0 2px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tg-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs button { width: 76px; height: 92px; display: grid; grid-template-rows: 26px 1fr auto; justify-items: center; align-items: center; gap: 4px; padding: 10px 4px 9px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); cursor: pointer; text-align: center; transition: border-color 0.15s, background 0.15s, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s; }
+.tabs button svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; color: var(--muted); }
+.tabs button .t { font: 600 12.5px/1.15 var(--body); }
+.tabs button:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 22px rgb(0 0 0 / 0.22); }
+.tabs button:hover svg { color: var(--accent); }
+/* the space open: LLAP's "now", its border and its letters in the accent over the accent's wash */
+.tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; transform: none; }
+.tabs button[aria-selected="true"] svg { color: var(--accent); }
+@media (max-width: 520px) { .tabs { gap: 12px 14px; } .tabs button { width: 74px; height: 88px; padding: 9px 3px 8px; } }
+
+.space-head { display: grid; gap: 10px; }
+.space-head .row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.space-head p { color: var(--muted); max-width: 90ch; }
+.mods { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mods-k { font: 600 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-right: 6px; }
+.mod { display: inline-flex; align-items: center; gap: 7px; font: 500 12px/1 var(--mono); padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink-2); white-space: nowrap; }
+.mod i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); display: inline-block; }
+.stat { font: 13px var(--mono); color: var(--muted); }
+.stat b { color: var(--ink); font-weight: 500; }
+
+.work { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.stage { display: grid; gap: 12px; min-width: 0; }
+.view { position: relative; aspect-ratio: 16 / 10; max-height: 72vh; width: 100%; border-radius: 14px; overflow: hidden; background: var(--well); border: 1px solid var(--line); }
+.view canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+.labels { position: absolute; inset: 0; pointer-events: none; }
+.labels span { position: absolute; transform: translate(-50%, -100%); font: 11px/1.2 var(--mono); padding: 2px 5px; border-radius: 3px; background: color-mix(in srgb, var(--panel) 85%, transparent); color: var(--ink); white-space: nowrap; border: 1px solid var(--line); }
+.labels span.room { background: none; border: none; font: 600 11px var(--body); color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; transform: translate(0, -50%); }
+.labels span.hot { border-color: var(--c); box-shadow: 0 0 0 1px var(--c); }
+.hint { position: absolute; left: 10px; bottom: 8px; font: 11px var(--mono); color: var(--muted); }
+/* the way back up, over the view's top left (in a room, or from a thing in it) */
+.back-btn { position: absolute; left: 12px; top: 12px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px 0 13px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); font: 600 13px/1 var(--body); cursor: pointer; box-shadow: 0 6px 18px rgb(0 0 0 / 0.22); transition: border-color 0.15s; }
+.back-btn:hover { border-color: var(--accent); }
+.back-btn[hidden] { display: none; }
+/* the arrows to the space before and after, at the top level: a round button each side, its space's name sliding out */
+.step-btn { position: absolute; top: 50%; z-index: 3; display: inline-flex; align-items: center; height: 44px; min-width: 44px; padding: 0 10px; transform: translateY(-50%); border-radius: 999px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); font: 600 13px/1 var(--body); cursor: pointer; box-shadow: 0 6px 18px rgb(0 0 0 / 0.24); opacity: 0.94; transition: opacity 0.15s, border-color 0.15s, color 0.15s; }
+.step-btn.prev { left: 12px; }
+.step-btn.next { right: 12px; }
+.step-btn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.step-btn .nm { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width 0.2s ease, margin 0.2s ease; }
+.step-btn:hover, .step-btn:focus-visible { opacity: 1; border-color: var(--accent); color: var(--accent); }
+.step-btn:hover .nm, .step-btn:focus-visible .nm { max-width: 180px; }
+.step-btn.prev:hover .nm, .step-btn.prev:focus-visible .nm { margin: 0 4px 0 2px; }
+.step-btn.next:hover .nm, .step-btn.next:focus-visible .nm { margin: 0 2px 0 4px; }
+.step-btn[hidden] { display: none; }
+/* from one space to the next: the last one's picture over the view while the next is built, then sliding away */
+.view .shot { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.view.moving .labels { opacity: 0; }
+.labels { transition: opacity 0.3s; }
+.space-card { position: absolute; left: 50%; top: 50%; z-index: 2; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px 10px 14px; border-radius: 999px; background: var(--panel); color: var(--ink); border: 1px solid var(--line-strong); box-shadow: 0 16px 40px rgb(0 0 0 / 0.28); font: 600 15px/1 var(--body); pointer-events: none; animation: card-in 0.25s ease-out; }
+.space-card svg { color: var(--accent); }
+.space-card svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes card-in { from { opacity: 0; transform: translate(-50%, -40%); } }
+.loading { position: absolute; left: 50%; bottom: 12px; z-index: 3; transform: translateX(-50%); padding: 6px 12px; border-radius: 999px; background: var(--panel); color: var(--muted); border: 1px solid var(--line-strong); font: 12px/1.2 var(--mono); white-space: nowrap; pointer-events: none; }
+.loading[hidden] { display: none; }
+@media (max-width: 520px) { .step-btn { height: 38px; min-width: 38px; padding: 0 7px; } .step-btn.prev { left: 8px; } .step-btn.next { right: 8px; } }
+/* the heading as a path: the levels before the last are links back */
+.crumbs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.crumbs .crumb { border: 0; background: none; padding: 0; font: inherit; color: var(--muted); cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.crumbs .crumb:hover { color: var(--accent); text-decoration-color: currentColor; }
+.crumbs .sep { color: var(--muted); font-weight: 400; }
+.clock { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.clock button { height: 36px; border: 1px solid var(--line-strong); background: var(--panel); border-radius: 999px; padding: 0 16px; cursor: pointer; min-width: 80px; font-weight: 600; transition: border-color 0.15s; }
+.clock button:hover, .clock select:hover { border-color: var(--accent); }
+.clock select { height: 36px; border: 1px solid var(--line-strong); background: var(--panel); border-radius: 999px; padding: 0 10px; cursor: pointer; }
+.clock label { font: 600 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.clock .t { font: 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; margin-left: auto; }
+
+/* what the pointer is on: its name and how many papers read it, beside the pointer (its outline is drawn in 3D) */
+.tip { position: absolute; left: 0; top: 0; pointer-events: none; display: inline-flex; gap: 6px; align-items: baseline; font: 12px/1.2 var(--body); padding: 5px 9px; border-radius: 8px; background: var(--panel); color: var(--ink); border: 1px solid var(--line-strong); white-space: nowrap; box-shadow: 0 10px 28px rgb(0 0 0 / 0.28); }
+.tip small { font: 11px var(--mono); color: var(--muted); }
+.tip[hidden] { display: none; }
+
+/* the guide */
+.guide { display: grid; gap: 10px; align-content: start; min-width: 0; } /* as tall as what it holds, no scroll bar of its own (the user, 2026-11-17: "KG不要上下拖动的bar"): the page scrolls */
+.guide h3 { font-size: 20px; }
+.guide h4 { font: 600 11px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 8px 0 0; }
+.guide h4 small { font: 11px var(--mono); letter-spacing: 0; margin-left: 4px; }
+.guide h5 { font: 500 13px var(--body); margin: 4px 0 0; }
+.guide h5 small { font: 11px var(--mono); color: var(--muted); margin-left: 4px; }
+.g-note { color: var(--muted); font-size: 13px; margin: -4px 0 0; }
+.g-intro { display: grid; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.g-intro p { color: var(--muted); font-size: 14px; }
+.g-intro a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 2px; }
+.g-intro a:hover, .g-intro a:focus-visible { text-decoration-color: var(--accent); }
+.g-els, .g-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.g-el { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line-strong); background: var(--panel); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13px; text-align: left; transition: border-color 0.15s; }
+.g-el i, .g-title i { width: 11px; height: 11px; border-radius: 50%; background: var(--dot); flex: none; }
+.g-el small { font: 11px var(--mono); color: var(--muted); }
+.g-el:hover { border-color: var(--accent); }
+.g-ph { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.g-ph b { font-family: var(--display); font-size: 16px; }
+.g-ph .go { margin-left: auto; color: var(--muted); }
+/* a room's or a thing's papers as a graph (the Sensing World page's "Same use, other setups"): the hub in the middle,
+   device-free papers left, device-based right, a dot in the paper's modality's colour, ringed when simulated here */
+/* ---- the side graph (redesigned 2026-11-17, the user: "重新设计一下KG的页面" … "不好看"): one kind of block for a
+   paper in both views, soft tinted bars for sensors and targets, a dark pill for what is open, plain small headings,
+   thin lines in each paper's modality colour ---- */
+.kg { display: grid; gap: 12px; }
+.kg-g { position: relative; }
+/* a graph wider than the guide (a phone, the widest rooms): it scrolls sideways in its own frame */
+.kg-xw { position: relative; min-width: 0; }
+.kg-xw::after { content: ""; position: absolute; top: 0; right: 0; bottom: 6px; width: 32px; background: linear-gradient(to right, transparent, var(--bg)); pointer-events: none; transition: opacity 0.2s; }
+.kg-xw.end::after { opacity: 0; }
+.kg-x { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 6px; }
+/* the views' switch: two halves of one control */
+.kg-views { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.kg-views button { border: 0; background: none; border-radius: 8px; padding: 6px 10px; font: 600 12px/1.2 var(--body); color: var(--muted); cursor: pointer; transition: color 0.15s, background 0.15s, box-shadow 0.15s; }
+.kg-views button:hover { color: var(--ink); }
+.kg-views button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 0 0 1px var(--line); }
+.kg-views button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* a column's heading: small, plain */
+.kg-col, .kg-th { position: absolute; margin: 0; transform: translateY(-50%); font: 600 10px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.kg-col { top: 8px; }
+.kg-th { display: flex; align-items: center; gap: 6px; font-size: 9.5px; }
+.kg-th::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--tint); }
+/* the lines: each paper's, in its modality's colour */
+.kg-e { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.kg-e .e { fill: none; transition: opacity 0.2s, stroke-width 0.2s; }
+.kg-e .e.u { stroke: var(--c); stroke-width: 1.4; opacity: 0.38; }
+.kg-e .e.c { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 2 4; stroke-linecap: round; opacity: 0.6; }
+.kg-e marker path { fill: var(--muted); }
+.kg.hot .kg-e .e { opacity: 0.06; }
+.kg.hot .kg-e .e.on { opacity: 0.95; stroke-width: 2; }
+.kg.hot .kg-e .e.c.on { stroke: var(--ink); }
+/* what is open: a dark pill; it leads back up (a device to its room, a room to all rooms) */
+.kg-hub { position: absolute; transform: translateY(-50%); height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ink); color: var(--panel); text-align: center; white-space: nowrap; box-shadow: 0 6px 16px rgb(0 0 0 / 0.18); cursor: pointer; transition: box-shadow 0.15s; }
+.kg-hub span { font: 600 calc(12.5px * var(--k, 1))/30px var(--display); }
+.kg-hub:hover, .kg-hub:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent), 0 6px 16px rgb(0 0 0 / 0.18); }
+/* a paper: a block, its name whole on one line, a dot in its modality's colour (ringed where it is simulated here) */
+.kg-n { position: absolute; display: grid; align-items: center; column-gap: 8px; height: 28px; padding: 0 10px; transform: translateY(-50%); border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); text-align: left; cursor: pointer; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); transition: opacity 0.2s, border-color 0.15s, background 0.15s; animation: kgin 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(var(--d, 0) * 30ms); }
+@keyframes kgin { from { opacity: 0; transform: translateY(-50%) scale(0.95); } }
+.kg-n, .kg-n.r, .kg-n.m { grid-template-columns: 8px minmax(0, auto); justify-content: start; }
+.kg-n.l { grid-template-columns: minmax(0, auto) 8px; justify-content: end; }
+.kg-n.l i { grid-column: 2; grid-row: 1; } .kg-n.l b { grid-column: 1; grid-row: 1; text-align: right; }
+.kg-n i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); transition: transform 0.2s; }
+.kg-n.sim i { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent); }
+.kg-n b { font: 600 calc(12px * var(--k, 1))/1 var(--display); white-space: nowrap; } /* whole, never cut (the user, 2026-11-17: "NO OMIT LIKE ...") */
+.kg-n:hover, .kg-n:focus-visible { outline: none; border-color: var(--c); background: color-mix(in srgb, var(--c) 7%, var(--card)); }
+.kg-n:hover i, .kg-n:focus-visible i { transform: scale(1.3); }
+.kg-n.pick { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.kg.hot .kg-n { opacity: 0.32; }
+.kg.hot .kg-n.on, .kg.hot .kg-n.near { opacity: 1; }
+.kg.hot .kg-n.on { border-color: var(--c); }
+.kg-none { position: absolute; margin: 0; transform: translateY(-50%); font: italic 12px/1.3 var(--body); color: var(--muted); white-space: nowrap; }
+/* a sensor, a target: a soft bar, its words whole on one line; a sensor's blue, a person's green, an object's grey */
+.kg-t { position: absolute; transform: translateY(-50%); display: flex; align-items: center; height: 26px; padding: 0 9px; white-space: nowrap; border-radius: 8px; background: var(--tint); font-size: calc(11px * var(--k, 1)); line-height: 1; color: var(--ink); cursor: default; transition: opacity 0.2s, box-shadow 0.15s; animation: kgin 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(var(--d, 0) * 30ms); }
+.kg-t b { font-weight: 550; }
+.kg-t.s { justify-content: flex-end; }
+.kg-t.s, .kg-th.s { --tint: color-mix(in srgb, var(--second) 14%, transparent); }
+.kg-t.h, .kg-th.h { --tint: color-mix(in srgb, var(--accent) 17%, transparent); }
+.kg-t.o, .kg-th.o { --tint: color-mix(in srgb, var(--ink) 8%, transparent); }
+.kg-t:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.kg.hot .kg-t { opacity: 0.32; }
+.kg.hot .kg-t.on, .kg.hot .kg-t.near { opacity: 1; }
+.kg.hot .kg-t.on { box-shadow: inset 0 0 0 1.5px var(--ink); }
+@media (prefers-reduced-motion: reduce) { .kg-n, .kg-t { animation: none; } }
+/* under the graph: the modalities, or the line of what is pointed at */
+.kg-foot { display: grid; min-height: 30px; }
+.kg-foot > * { grid-area: 1 / 1; margin: 0; }
+.kg-leg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 6px; font: 11px/1 var(--mono); color: var(--muted); transition: opacity 0.2s; }
+.kg-leg .lc { width: 16px; border-top: 2px dotted var(--muted); }
+.kg-leg .lm { width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--c); }
+.kg-leg .lm:first-child { margin-left: 0; }
+.kg-leg .lsep { width: 1px; height: 12px; margin: 0 4px; background: var(--line); }
+.kg-cap { font-size: 12.5px; line-height: 1.4; color: var(--ink); opacity: 0; transition: opacity 0.2s; }
+.kg.hover .kg-cap { opacity: 1; }
+.kg.hover .kg-leg { opacity: 0; } /* a paper picked keeps the legend; pointed at, its line takes its place */
+.kg-more { justify-self: start; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; font: 600 12.5px/1.2 var(--body); }
+.kg-more:hover { border-color: var(--ink); }
+/* the paper picked: its block over the graph */
+.kg-pick { display: grid; gap: 5px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); border-left: 3px solid var(--c); background: var(--card); font-size: 12.5px; }
+.kg-pick b { font: 600 14px var(--display); }
+.kg-pick small { font: 11px var(--mono); color: var(--muted); }
+.kg-pick .says { color: var(--muted); }
+.kg-pick .ttl { font-size: 12.5px; line-height: 1.35; color: var(--ink); } /* the paper's own title, under its short name */
+.kg-pick .rows { display: grid; gap: 3px; }
+.kg-pick .rows b { display: inline-block; min-width: 58px; margin-right: 6px; font: 600 10px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.kg-pick .rows i { font-style: normal; text-decoration: underline dotted color-mix(in srgb, var(--muted) 70%, transparent); text-underline-offset: 3px; cursor: help; } /* where the paper says it, on pointing */
+.kg-pick .links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.kg-pick a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 2px; }
+.tag { font: 500 11px/1 var(--mono); padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line-strong); }
+.tag.threat { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
+.g-back { justify-self: start; border: 0; background: none; padding: 2px 0; cursor: pointer; color: var(--muted); font-size: 13px; }
+.g-back:hover { color: var(--accent); }
+.g-title { display: flex; align-items: center; gap: 10px; }
+.g-title i { width: 14px; height: 14px; }
+.g-sub { color: var(--muted); font-size: 13px; }
+.g-detail { display: grid; gap: 8px; background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 14px; padding: 14px 16px; }
+.g-detail h3 { font-size: 24px; }
+.g-full { font-size: 14px; }
+.g-cite { font-size: 12.5px; color: var(--muted); }
+.g-plan { font-size: 14px; }
+.g-detail dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 4px 0 0; font-size: 13px; }
+.g-detail dt { color: var(--muted); }
+.g-detail dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.g-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.g-links a { display: inline-flex; align-items: center; height: 36px; border: 1px solid var(--line-strong); border-radius: 999px; padding: 0 16px; color: var(--ink); background: var(--panel); text-decoration: none; font-size: 13.5px; font-weight: 600; transition: border-color 0.15s; }
+.g-links a:first-child { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.g-links a:hover { border-color: var(--accent); }
+
+.foot { display: grid; gap: 12px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+.foot h3 { color: var(--ink); }
+.foot .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.foot ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.foot .credits { font-size: 12px; overflow-wrap: anywhere; margin: 8px 0 0; padding-left: 18px; display: grid; gap: 2px; }
+.foot .credits-fold summary { cursor: pointer; color: var(--ink-2); font: 600 11px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.foot .credits-fold summary small { color: var(--muted); font: 11px var(--mono); margin-left: 4px; }
+
+/* the whole space, large: the view across the page, the rooms as cards under it; a room: the view and its guide side by side */
+.work.wide { grid-template-columns: minmax(0, 1fr); }
+.work.wide .view { aspect-ratio: auto; height: clamp(420px, 74vh, 900px); max-height: none; }
+.work.wide .guide { max-height: none; overflow: visible; padding-right: 0; }
+.work.wide .guide:empty { display: none; } /* the whole space: nothing beside the view */
+.work.wide .g-intro { max-width: 96ch; }
+.labels .room-tag { font-size: 13.5px; padding: 6px 12px; }
+.work:not(.wide) .labels .room-tag { font-size: 12.5px; padding: 5px 10px; }
+
+/* a room: its view large beside a narrower guide */
+@media (min-width: 981px) {
+  .work:not(.wide) { grid-template-columns: minmax(0, 1.6fr) minmax(340px, 1fr); } /* the 3-D view wide (the user, 2026-11-17: "the 3d one is too narrow"); the graph's papers short-named to fit */
+  .work:not(.wide) .view { aspect-ratio: auto; height: clamp(440px, 76vh, 920px); max-height: none; }
+  .work:not(.wide) .stage { position: sticky; top: 12px; } /* the view stays in sight while a long graph beside it scrolls with the page */
+}
+
+@media (max-width: 980px) {
+  .work { grid-template-columns: minmax(0, 1fr); }
+  .guide { max-height: none; overflow: visible; }
+  .view { aspect-ratio: 4 / 3; }
+}
+@media (max-width: 520px) {
+  h1 { font-size: 24px; }
+  .view { aspect-ratio: 1 / 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto; }
+}
+
+/* the rooms' tags in the view: what each holds, a click goes in; inside a room, its name only */
+.labels .room-tag { position: absolute; left: 0; top: 0; pointer-events: auto; display: grid; gap: 1px; justify-items: center; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--panel) 90%, transparent); color: var(--ink); cursor: pointer; font: 600 12.5px/1.2 var(--body); box-shadow: 0 4px 14px rgb(0 0 0 / 0.22); white-space: nowrap; transition: border-color 0.15s, color 0.15s; }
+.labels .room-tag small { font: 400 11px var(--mono); color: var(--muted); }
+.labels .room-tag:hover, .labels .room-tag.hot, .labels .room-tag:focus-visible { border-color: var(--accent); color: var(--accent); }
+.labels .room-tag.in { pointer-events: none; background: none; border: 0; box-shadow: none; font: 600 11px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.labels .room-tag.in small { display: none; }
+.labels .room-tag[hidden] { display: none; }
+
+/* device, sensor, subject and object: one mark each, everywhere */
+.k { font: 600 10px/1 var(--mono); font-style: normal; text-transform: uppercase; letter-spacing: 0.1em; padding: 4px 7px; border-radius: 6px; display: inline-block; }
+.k.sensor { background: var(--sel); color: var(--sel-ink); border: 1px solid var(--sel); }
+.k.object { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+.k.device { background: var(--ink); color: var(--panel); border: 1px solid var(--ink); }
+.k.subject { background: transparent; color: var(--sel); border: 1px dashed var(--sel); }
+.g-five { display: grid; grid-template-columns: max-content 1fr; gap: 6px 10px; align-items: baseline; margin: 6px 0 4px; }
+.g-five dt { font: 600 12px var(--body); color: var(--muted); }
+.g-five dd { margin: 0; display: grid; gap: 4px; min-width: 0; }
+.g-on { color: var(--muted); font-size: 13px; }
+.tip .k { margin-left: 2px; padding: 2px 5px; }
+.tip.room { display: grid; gap: 4px; white-space: normal; max-width: 320px; justify-items: start; }
+.tip.room b { font: 600 13.5px var(--body); }
+.tip.room span { font-size: 12px; line-height: 1.45; color: var(--ink); }
+.tip.room span .k { margin-right: 4px; }
+.tip.room .go { font: 11px var(--mono); color: var(--muted); }
+.tip.room[hidden] { display: none; }
+.g-title .k { margin-left: 2px; }
+.guide h4 .k { font-size: 10px; letter-spacing: 0.06em; }
+
+
+/* a phase paper open: what its reader does with the signal, over the view's foot (updateFx in app.js) */
+.fx-hud { position: absolute; left: 12px; bottom: 30px; z-index: 2; display: grid; gap: 7px; padding: 10px 12px 9px; border-radius: 14px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(6px); box-shadow: 0 16px 40px rgb(0 0 0 / 0.28); pointer-events: none; max-width: calc(100% - 24px); }
+.fx-hud[hidden] { display: none; }
+.fx-head { display: flex; align-items: baseline; gap: 10px; }
+.fx-head b { font: 800 15px/1 var(--display); letter-spacing: -0.01em; }
+.fx-head span { font: 500 11px/1 var(--mono); color: var(--muted); }
+.fx-panels { display: flex; gap: 12px; }
+.fx-panels figure { margin: 0; display: grid; gap: 4px; }
+.fx-panels canvas { display: block; width: 128px; height: 128px; border-radius: 10px; background: color-mix(in srgb, var(--bg) 55%, transparent); border: 1px solid var(--line); }
+.fx-panels .fx-wide canvas { width: 210px; }
+.fx-panels figcaption { font: 600 10px/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.fx-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 500 11px/1 var(--mono); color: var(--ink-2); }
+.fx-leg span { display: inline-flex; align-items: center; gap: 6px; }
+.fx-leg i { width: 14px; height: 3px; border-radius: 2px; }
+.fx-leg i.dash { background: repeating-linear-gradient(90deg, var(--ink) 0 4px, transparent 4px 7px); }
+@media (max-width: 720px) { .fx-panels .fx-wide { display: none; } .fx-panels canvas { width: 120px; height: 120px; } .fx-hud { bottom: 34px; padding: 10px; } }
+.view.moving .fx-hud { opacity: 0; }
+
+/* night: the view's sky dark (the scene's own lights are set in app.js, setNight) */
+.view.night { background: #0b1322; }

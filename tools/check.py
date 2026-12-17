@@ -1,0 +1,79 @@
+"""Verify the standalone site's public paper data without modifying the checkout."""
+from pathlib import Path
+import csv
+import json
+
+root = Path(__file__).resolve().parents[1]
+
+
+def read(path):
+    return (root / path).read_text(encoding='utf-8')
+
+
+def embedded(path, element='data'):
+    page = read(path)
+    start = page.index('>', page.index('id="' + element + '"')) + 1
+    return json.loads(page[start:page.index('</script>', start)])
+
+
+db = json.loads(read('kb.json'))
+assert db == embedded('pages/universe/index.html', 'kb-data')
+papers = {p['key']: p for p in db['papers']}
+assert len(papers) == len(db['papers'])
+assert all(p['status'] == 'listed' and 'considered' not in p for p in papers.values())
+doi = {p['doi'].lower() for p in papers.values() if p.get('doi')}
+assert len(doi) == sum(bool(p.get('doi')) for p in papers.values())
+for key, p in papers.items():
+    assert all(key in papers[other]['cited_by'] for other in p['refs'])
+    assert all(key in papers[other]['refs'] for other in p['cited_by'])
+assert db['links'] == sum(len(p['refs']) for p in papers.values())
+
+library = embedded('Sensing-Universe.html', 'papers-data')
+assert len(library) == len(papers)
+assert {p['key'] for p in library} == set(papers)
+profiles = {a['orcid'] for p in papers.values() for a in p['authors'] if a.get('orcid')}
+assert profiles == {oid for p in library for _, oid in p['authors'] if oid}
+manifest = json.loads(read('semantic/manifest.json'))
+for section in ['universe', 'world']:
+    meta = manifest[section]
+    assert (root/'semantic'/meta['bin']).is_file()
+    assert (root/'semantic'/meta['json']).is_file()
+assert set(json.loads(read('semantic/' + manifest['universe']['json']))['keys']) == set(papers)
+
+stats = embedded('Sensing-Statistics.html')
+assert {r[0] for r in stats['records']} == set(papers)
+with (root/'statistics/publication-scope.csv').open(encoding='utf-8-sig') as f:
+    rows = list(csv.DictReader(f))
+assert len(rows) == sum(n for _, _, n, _ in stats['counts'])
+assert set(stats['inScope']) == doi & {r['DOI'].lower() for r in rows}
+assert len(stats['inScope']) == sum(n for _, _, _, n in stats['counts'])
+for journal, name in [(True, 'IMWUT'), (False, 'Conference')]:
+    data = embedded(name + '-Coverage.html')
+    assert {r[0] for r in data['records']} == {
+        r['Library key'] for r in rows if r['Library key'] and (r['Venue'] == 'IMWUT') == journal
+    }
+print(f"{len(papers):,} papers, {len(profiles):,} ORCIDs, {db['links']:,} citation links. Coverage lists match.")
+
+# Counts, graph labels and the library must use the same input roles.
+counts = {'multimodal': 0, 'review': 0}
+for card in library:
+    paper = papers[card['key']]
+    sense = paper.get('sensing') or {}
+    inputs = [s for s in sense.get('signals', []) if s.get('role') == 'input']
+    families = list(dict.fromkeys(s['family'] for s in inputs if s.get('family')))
+    assert set(families) == set(sense.get('modalities', [])), card['key']
+    assert set(card['families']) == set(families), card['key']
+    joint = sense.get('mode') == 'joint' and len(families) > 1
+    assert (card['mode'] == 'multi') == joint, card['key']
+    assert (paper['ours']['modality'] == 'Multimodal') == joint, card['key']
+    assert 'abstract' not in paper and 'evidence' not in paper
+    counts['multimodal'] += int(joint)
+    annotation = paper.get('annotation') or {}
+    if annotation:
+        counts['review'] += int(bool(annotation['review']))
+        for tag, field, missing in [('modality','signal','Unclassified'),
+                                    ('phenomenon','physics','Unassigned'),
+                                    ('simulator','scene','Unassigned')]:
+            if paper['ours'][tag] == missing:
+                assert field in annotation['review'], card['key']
+print(f"{counts['multimodal']:,} multimodal papers. {counts['review']:,} papers have fields to verify.")
