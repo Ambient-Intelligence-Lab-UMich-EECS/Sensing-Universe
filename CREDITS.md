@@ -253,6 +253,8 @@ The Sensing Universe (`pages/universe/`) lists 1,401 papers and 42 considered: t
 
 The [Ambient Intelligence Lab logo](https://ambient-intelligence-lab-umich-eecs.github.io/ami_lab_website/images/logo.jpg) comes from the lab website. The [University of Michigan horizontal logo](https://commons.wikimedia.org/wiki/File:University_of_Michigan_logo.svg) is the university’s wordmark. Both link to the [AmI Lab](https://ambient-intelligence-lab-umich-eecs.github.io/ami_lab_website/).
 
-## Faculty homepages
+## Author and faculty homepages
 
 The links in [the faculty homepage review](tools/faculty-homepages.tsv) lead to individual academic websites and institutional profiles. We cross-checked names, affiliations and public ORCID identifiers against university directories and [CSRankings](https://csrankings.org/) by Emery Berger and contributors ([source and licence](https://github.com/emeryberger/CSrankings#license)). Faculty eligibility is determined separately.
+
+The [author homepage directory](tools/author-homepages.tsv) also covers students, industry researchers and other contributors. Each entry identifies its source as a public ORCID record, CSRankings, or a reviewed link to an individual website or institutional profile. Links follow the author's ORCID iD across byline variations.

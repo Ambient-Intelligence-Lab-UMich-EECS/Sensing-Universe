@@ -373,7 +373,8 @@ function showRankings(){
   const school=a.job&&(window.universityIndex.schools[site.id]||window.facultyIndex.schools[site.id])[0]
   const label=site.home?'Homepage':'Find homepage'
   const hint=site.home?label+' · '+homeSource(site):'Search the web for this author’s homepage'
-  const query='"'+a.name+'" '+(school?'"'+school+'" ':'')+'research homepage'
+  const institution=school||site.affiliation?.[0]
+  const query='"'+a.name+'" '+(institution?institution+' ':'')+'research homepage'
   const url=site.home||'https://www.google.com/search?q='+encodeURIComponent(query)
   const cls=full?'siteText':a.job?'facultySite':'authorSite'
   const profileName=site.dblp?'DBLP':'ORCID'

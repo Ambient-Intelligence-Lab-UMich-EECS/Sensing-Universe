@@ -64,12 +64,26 @@ function coverageCard([label,value,desc],i){
 function hint(s){
  return [s.v,s.y,'Collected '+n(s.lib),s.pub?'Matched '+n(s.held)+' / '+n(s.pub)+' ('+pct(s.held,s.pub)+')':''].filter(Boolean).join(' · ')
 }
-function histogram(){
- const peak=Math.max(1,...yearly.map(s=>s.lib))
- return yearly.map(s=>{
+// Use the same 2012–2026 counts for charts, annual tables and CSV.
+const annualByVenue=new Map([['',yearly],...venues.map(v=>[v,years.map(y=>calc(v,y))])])
+function histogram(venue){
+ const series=annualByVenue.get(venue)
+ const peak=Math.max(1,...series.map(s=>s.lib))
+ return series.map(s=>{
   const tip=esc(hint(s))
-  return '<button'+attr('',s.y)+' title="'+tip+'" aria-label="'+tip+'"><b>'+n(s.lib)+'</b><span class="outside" style="height:'+s.lib/peak*76+'%"><i class="inside" style="height:'+(s.lib?s.held/s.lib*100:0)+'%"></i></span><em><span class="long">'+s.y+'</span><span class="short">’'+String(s.y).slice(-2)+'</span></em></button>'
+  return '<button'+attr(s.v,s.y)+' title="'+tip+'" aria-label="'+tip+'"><b>'+n(s.lib)+'</b><span class="outside" style="height:'+s.lib/peak*76+'%"><i class="inside" style="height:'+(s.lib?s.held/s.lib*100:0)+'%"></i></span><em><span class="long">'+s.y+'</span><span class="short">’'+String(s.y).slice(-2)+'</span></em></button>'
  }).join('')
+}
+function venueTrend(v){
+ const series=annualByVenue.get(v)
+ const peak=Math.max(1,...series.map(s=>s.lib))
+ const label=esc('View yearly paper counts for '+(v||'all venues')+' · 2012–2026')
+ return '<button class="venueTrend" data-trend="'+esc(v)+'" aria-controls="annualChart" aria-label="'+label+'">'+
+  series.map(s=>'<span title="'+esc(hint(s))+'"><i style="height:'+100*s.lib/peak+'%;--matched:'+(s.lib?100*s.held/s.lib:0)+'%"></i></span>').join('')+'</button>'
+}
+function showAnnual(v){
+ $('chartVenue').value=v
+ $('annualChart').innerHTML=histogram(v)
 }
 function track(s){return '<i class="track"><i style="width:'+Math.min(100,100*s.rate)+'%"></i></i>'}
 function ranked(){
@@ -101,13 +115,15 @@ function mount(){
    <div class="bar overviewTools"><h2>Venue analysis · 2012–2026</h2>
     <div class="row"><button id="to-table">Compare venues</button><button class="primary"${attr('','')}>Browse ${n(total.lib)} papers ↓</button></div>
    </div>`+
- '<div class="charts"><section class="panel"><h2>'+'Papers by publication year'+'</h2>'+
+ '<div class="charts"><section class="panel" id="annualPanel"><div class="bar"><h2>Papers by publication year</h2>'+
+ '<select id="chartVenue" aria-label="Venue for yearly paper counts" aria-controls="annualChart">'+
+ options([['','All venues'],...byVenue.map(s=>[s.v,s.v])],initialVenue)+'</select></div>'+
  '<div class="row legend"><span><i class="inside"></i>'+'Matched by DOI'+'</span><span><i class="outside"></i>'+'Other collected papers'+'</span></div>'+
- '<div class="scroll" id="histScroll"><div class="hist">'+histogram()+'</div></div>'+
- '<p class="under">'+'Select a year to view the papers published that year.'+'</p></section>'+
+ '<div class="scroll" id="histScroll"><div class="hist" id="annualChart">'+histogram(initialVenue)+'</div></div>'+
+ '<p class="under">'+'Choose a venue to see its yearly counts. Select a year to browse its papers.'+'</p></section>'+
  '<section class="panel"><h2>Sensing research by venue</h2>'+Catalog.sensingScope+'<div class="ranks">'+ranked()+'</div></section></div>'+
  '<section class="panel" id="compare"><p id="venueStatus" role="status" hidden></p><div class="bar"><h2>'+'Publication breakdown'+'</h2><div class="row"><button id="table-csv">'+Catalog.icon('export')+''+'Export this table'+'</button><button id="annual-csv">'+Catalog.icon('export')+''+'Export all years by venue'+'</button></div></div>'+
- '<div class="bar controls"><div class="row"><button id="by-venue">'+'By venue'+'</button><button id="by-year">'+'By year'+'</button><button id="by-issue" disabled>IMWUT by issue</button><select id="slice" aria-label="'+'Limit breakdown to'+'"></select></div><p>'+'Select a count or percentage to see matching papers.'+'</p></div><div class="scroll tablewrap"><table id="breakdown"></table></div>'+
+ '<div class="bar controls"><div class="row"><button id="by-venue">'+'By venue'+'</button><button id="by-year">'+'By year'+'</button><button id="by-issue" disabled>IMWUT by issue</button><select id="slice" aria-label="'+'Limit breakdown to'+'"></select></div><p>'+'Select a count or percentage to see matching papers.'+'</p></div><p class="under" id="trendHint">Each chart shows annual counts from 2012 to 2026, scaled to its own peak. Select a chart to enlarge it.</p><div class="scroll tablewrap"><table id="breakdown"></table></div>'+
  '<p class="under">'+'The sensing share is the percentage of published papers we matched to sensing research by DOI. A dash means no publication total is available.'+'</p>'+
  '<details id="about"><summary>'+'How the counts work'+'</summary><p>Multimodal papers jointly use at least two input modalities. Cross-venue citations link papers with different venue labels in the 2012–2026 collection. We count each citation once, including citations within a year. The “Citing another venue” filter lists each citing paper once.</p><p>We matched '+n(total.held)+' of '+n(total.pub)+' publications by DOI across '+target.size+' tracked venues ('+pct(total.held,total.pub)+').</p><p>'+'Collected counts include all papers in Sensing Universe from 2012 to 2026, including those from other venues or tracks. Only papers whose DOIs match the publication lists contribute to the estimated sensing share.'+'</p><p>'+'The overall share is the total number of matched papers divided by the total number of publications in scope across all tracked venues, including research outside sensing.'+'</p><p>'+'UbiComp is counted for 2012–2016 and IMWUT from 2017. From 2025, joint SenSys and IPSN publications are counted under SenSys.'+'</p><p>'+'Sensing papers missing from the collection or lacking a DOI match can lower the estimate.'+'</p><p>'+'For ISWC, 60 entries whose track could not be confirmed remain in the publication totals. Volume years and conference tracks follow the publication lists.'+'</p></details></section>'+
  '<section class="panel" id="papers"><div class="bar"><h2>'+'Collected papers'+'</h2><button id="papers-csv" class="primary">'+Catalog.icon('export')+''+'Export filtered CSV'+'</button></div>'+
@@ -139,21 +155,24 @@ function headerRow(withIssue=false){
 function drawTable(){
  const byV=mode==='venue',byIssue=mode==='issue',v=byIssue?'IMWUT':byV?'':pinned,y=byV||byIssue?pinned:''
  for(const key of ['venue','year','issue'])$('by-'+key).setAttribute('aria-pressed',mode===key)
+ const trends=byV&&!y
+ $('trendHint').hidden=!trends
  const choices=byIssue?yearSelections.filter(y=>issueCounts.some(r=>r.year===y)):yearSelections
  $('slice').innerHTML=options(byV||byIssue?[['','All years'],...choices.map(k=>[k,k])]:[['','All venues'],...venues.map(k=>[k,k])],pinned)
  $('annual-csv').lastChild.textContent=byIssue?'Export all IMWUT issues':'Export all years by venue'
  const subs=byIssue?[...new Set(issueCounts.map(r=>r.issue))].sort().map(i=>calcIssue(y,i)).filter(s=>s.pub):
-  byV?(y?byVenue.map(r=>calc(r.v,y)).filter(r=>r.lib||r.pub):byVenue):(v?years.map(k=>calc(v,k)):yearly)
+  byV?(y?byVenue.map(r=>calc(r.v,y)).filter(r=>r.lib||r.pub):byVenue):annualByVenue.get(v)
  const t=byIssue?calcIssue(y):calc(v,y)
  tableRows=[headerRow(byIssue),...subs.map(s=>rowLabel(s,byIssue)),rowLabel(t,byIssue)]
  function row(s,last=false){
   const btn=(value,scope=byIssue?'matched':'all')=>'<button class="plain"'+attr(s.v,s.y,scope,s.i)+'>'+value+'</button>'
   const id=last?'Total':esc(byIssue?'Issue '+s.i:byV?s.v:s.y)
   const rate=s.pub?'<div class="tableRate" title="'+esc('Matched by DOI · '+n(s.held)+' / '+n(s.pub))+'">'+track(s)+btn(pct(s.held,s.pub),'matched')+'</div>':'—'
-  return '<tr>'+[btn(id),...(byIssue?[]:[btn(n(s.lib))]),s.pub?btn(n(s.held),'matched'):'—',s.pub?n(s.pub):'—',rate].map(v=>'<td>'+v+'</td>').join('')+'</tr>'
+  return '<tr>'+[btn(id)+(trends?venueTrend(s.v):''),...(byIssue?[]:[btn(n(s.lib))]),s.pub?btn(n(s.held),'matched'):'—',s.pub?n(s.pub):'—',rate].map(v=>'<td>'+v+'</td>').join('')+'</tr>'
  }
  const labels=[byIssue?'Issue':byV?'Venue':'Year',...(byIssue?[]:['Collected']),'Matched','Published','Sensing share']
- $('breakdown').innerHTML='<thead><tr>'+labels.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+subs.map(s=>row(s)).join('')+'</tbody><tfoot>'+row(t,true)+'</tfoot>'
+ const axis=trends?'<span class="trendAxis" aria-hidden="true">'+[years[0],years[Math.floor(years.length/2)],years.at(-1)].map(y=>'<span>'+y+'</span>').join('')+'</span>':''
+ $('breakdown').innerHTML='<thead><tr>'+labels.map((x,i)=>'<th scope="col">'+x+(i===0?axis:'')+'</th>').join('')+'</tr></thead><tbody>'+subs.map(s=>row(s)).join('')+'</tbody><tfoot>'+row(t,true)+'</tfoot>'
 }
 function list(){
  $('issue').hidden=controls.venue!=='IMWUT'||!issueCounts.length
@@ -192,6 +211,11 @@ $('app').addEventListener('click',e=>{
  if(!b)return
  const d=b.dataset,id=b.id
  if('s'in d)return jump(d.v,d.y,d.s,d.issue)
+ if('trend' in d){
+  showAnnual(d.trend)
+  $('chartVenue').focus({preventScroll:true})
+  $('annualPanel').scrollIntoView({block:'center'})
+ }
  if(id==='to-table')$('compare').scrollIntoView()
  if(id==='retryDetails')loadVenueDetails()
  if(['by-venue','by-year','by-issue'].includes(id)){
@@ -200,7 +224,7 @@ $('app').addEventListener('click',e=>{
  }
  if(id==='table-csv')csv(mode,tableRows)
  if(id==='annual-csv'&&mode==='issue')return exportIssues()
- if(id==='annual-csv')csv('venue-years',[headerRow(),...byVenue.flatMap(s=>years.map(y=>calc(s.v,y))).filter(r=>r.lib||r.pub).map(s=>rowLabel(s))])
+ if(id==='annual-csv')csv('venue-years',[headerRow(),...byVenue.flatMap(s=>annualByVenue.get(s.v)).filter(r=>r.lib||r.pub).map(s=>rowLabel(s))])
  if(id==='papers-csv')exportPapers()
  if(id==='clear')jump()
  if(id==='totop')$('papers').scrollIntoView()
@@ -209,6 +233,7 @@ $('app').addEventListener('click',e=>{
 $('app').addEventListener('input',e=>{if(e.target.id==='query'){controls.q=e.target.value;currentPage=0;list()}})
 $('app').addEventListener('change',e=>{
  const el=e.target,id=el.id
+ if(id==='chartVenue')showAnnual(el.value)
  if(id==='slice'){pinned=el.value;drawTable()}
  if(id==='venue')$('issue').value=controls.issue=''
  if(['year','venue','scope','issue'].includes(id)){controls[id]=el.value;currentPage=0;list()}

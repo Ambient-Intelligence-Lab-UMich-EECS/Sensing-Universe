@@ -29,7 +29,7 @@
   var NIGHT = ds.night || "#04070d", DAY = ds.day || "#f4f6fa";
   // Only Universe displays the graph layout's own progress directly.
   var paced = SHAPE !== "universe";
-  var MIN_MS = 4800;   // shown at least this long, so it never flashes
+  var MIN_MS = 3600;   // shown at least this long, so it never flashes
   var CAP_MS = 45000;  // and never longer than this
   var SETTLE_MS = 2000; // after ready: at most this long waiting for even frames
   var EVEN = 6, EVEN_MS = 45; // even: this many frames in a row, none longer than this

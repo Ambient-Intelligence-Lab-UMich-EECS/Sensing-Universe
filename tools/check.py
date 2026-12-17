@@ -57,14 +57,17 @@ for oid, job in faculty['records'].items():
     assert sites[oid]['countries'] == ([country] if country else []), oid
 
 # The same reviewed homepage must appear in both ranking tabs and their CSV exports.
-with (root/'tools/faculty-homepages.tsv').open(encoding='utf-8') as f:
-    reviewed = set()
-    for link in csv.DictReader(f, delimiter='\t'):
+reviewed = set()
+for directory in ('faculty-homepages', 'author-homepages'):
+    with (root/'tools'/f'{directory}.tsv').open(encoding='utf-8') as f:
+        links = list(csv.DictReader(f, delimiter='\t'))
+    for link in links:
         oid = link['ORCID']
         assert oid not in reviewed and link['Name'], oid
         reviewed.add(oid)
         if oid in profiles:
             assert sites[oid]['home'] == link['Homepage'], oid
+            assert sites[oid]['homeSource'] == link.get('Source', 'reviewed'), oid
             if oid in faculty['records']:
                 assert faculty['records'][oid]['home'] == link['Homepage'], oid
 

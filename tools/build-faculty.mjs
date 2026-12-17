@@ -55,9 +55,10 @@ if(process.argv.includes('--fetch')){
  await Promise.all(active)
 }
 
-// Directory checks, 2026-12-16. A source documents the role at this one school.
+// Directory checks default to 2026-12-16. Later additions include a check date.
 // The ORCID identity is taken from the existing byline, not a name-only lookup.
 const directory=`
+I27837315|0000-0002-4447-7818|Assistant Professor|https://cse.engin.umich.edu/people/faculty/tenure-track-faculty/|2026-12-17
 I66946132|0000-0001-5261-7780|Associate Professor|https://www.cs.umd.edu/~nirupam/
 I177725633|0000-0003-1772-7751|Professor|https://www.ie.cuhk.edu.hk/faculty/XING-Guoliang/
 I161318765|0000-0003-2472-6968|Assistant Professor|https://samueli.ucla.edu/people/yang-zhang/
@@ -268,11 +269,11 @@ for(const [oid,name] of authors){
  records[oid]=top
 }
 const reviewed=new Set()
-for(const [id,oid,title,url] of directory){
+for(const [id,oid,title,url,checked='2026-12-16'] of directory){
  if(secondary(title))continue
  if(!authors.has(oid)||!index.schools[id]||reviewed.has(oid))throw Error('Review directory entry '+oid+' '+id)
  reviewed.add(oid)
- records[oid]={id,title,url,checked:'2026-12-16'}
+ records[oid]={id,title,url,checked}
 }
 // Academic websites. Keep the appointment source separate from the homepage.
 // Cached public metadata is keyed by ORCID. Never join on the display name.
@@ -403,12 +404,17 @@ const homepageOverrides=new Map(`
 `.trim().split('\n').map(s=>s.split('|')))
 // Later reviews are kept one per line. Names are for reviewers only.
 // Match by ORCID so a change to the displayed byline cannot reassign a URL.
-for(const row of read('tools/faculty-homepages.tsv').trimEnd().split(/\r?\n/).slice(1)){
- const [id,name,url]=row.split('\t')
- if(!/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/.test(id)||!name||!usable(url,true)||homepageOverrides.has(id)){
-  throw Error('Check faculty homepage for '+id)
+const homepageSources=new Map()
+for(const directory of ['faculty-homepages','author-homepages']){
+ for(const row of read('tools/'+directory+'.tsv').trimEnd().split(/\r?\n/).slice(1)){
+  const [id,name,url,source='reviewed']=row.split('\t')
+  if(!/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/.test(id)||!name||!usable(url,true)||homepageOverrides.has(id)||
+     !['reviewed','ORCID','CSRankings'].includes(source)){
+   throw Error('Check '+directory+' entry for '+id)
+  }
+  homepageOverrides.set(id,url)
+  homepageSources.set(id,source)
  }
- homepageOverrides.set(id,url)
 }
 function usable(raw,reviewed=false){
  if(!raw||!/^https?:\/\//i.test(raw)||/[<>"]/.test(raw))return false
@@ -491,10 +497,10 @@ for(const oid of authors.keys()){
    if(prior.dblp)r.dblp=prior.dblp
   }
  }
- function offer(raw,source,weight){
-  if(usable(raw,source==='reviewed'))options.push({home:new URL(raw).href,homeSource:source,weight})
+ function offer(raw,source,weight,reviewed=false){
+  if(usable(raw,reviewed))options.push({home:new URL(raw).href,homeSource:source,weight})
  }
- offer(homepageOverrides.get(oid),'reviewed',10)
+ offer(homepageOverrides.get(oid),homepageSources.get(oid)||'reviewed',10,true)
  if(r.url&&!notPersonal.test(r.url))offer(r.url,'university',9)
  for(const [label,raw] of websites.get(oid)||[]){
   if(/\blab(?:oratory)?\b|research group|department|project|publication|blog|company|institute website|^group|实验室/i.test(label))continue
