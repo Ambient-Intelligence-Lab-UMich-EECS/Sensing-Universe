@@ -56,6 +56,18 @@ for oid, job in faculty['records'].items():
     country = schools[job['id']][1]
     assert sites[oid]['countries'] == ([country] if country else []), oid
 
+# The same reviewed homepage must appear in both ranking tabs and their CSV exports.
+with (root/'tools/faculty-homepages.tsv').open(encoding='utf-8') as f:
+    reviewed = set()
+    for link in csv.DictReader(f, delimiter='\t'):
+        oid = link['ORCID']
+        assert oid not in reviewed and link['Name'], oid
+        reviewed.add(oid)
+        if oid in profiles:
+            assert sites[oid]['home'] == link['Homepage'], oid
+            if oid in faculty['records']:
+                assert faculty['records'][oid]['home'] == link['Homepage'], oid
+
 manifest = json.loads(read('semantic/manifest.json'))
 for section in ['universe', 'world']:
     meta = manifest[section]

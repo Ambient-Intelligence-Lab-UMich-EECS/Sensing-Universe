@@ -58,6 +58,7 @@ if(process.argv.includes('--fetch')){
 // Directory checks, 2026-12-16. A source documents the role at this one school.
 // The ORCID identity is taken from the existing byline, not a name-only lookup.
 const directory=`
+I66946132|0000-0001-5261-7780|Associate Professor|https://www.cs.umd.edu/~nirupam/
 I177725633|0000-0003-1772-7751|Professor|https://www.ie.cuhk.edu.hk/faculty/XING-Guoliang/
 I161318765|0000-0003-2472-6968|Assistant Professor|https://samueli.ucla.edu/people/yang-zhang/
 I889458895|0000-0002-9700-4627|Assistant Professor|https://hub.hku.hk/cris/rp/rp02858
@@ -400,13 +401,24 @@ const homepageOverrides=new Map(`
 0000-0001-6595-6650|https://personal.ntu.edu.sg/tianwei.zhang/
 0000-0002-3994-766X|https://ece.rutgers.edu/yingying-chen
 `.trim().split('\n').map(s=>s.split('|')))
-function usable(raw){
+// Later reviews are kept one per line. Names are for reviewers only.
+// Match by ORCID so a change to the displayed byline cannot reassign a URL.
+for(const row of read('tools/faculty-homepages.tsv').trimEnd().split(/\r?\n/).slice(1)){
+ const [id,name,url]=row.split('\t')
+ if(!/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/.test(id)||!name||!usable(url,true)||homepageOverrides.has(id)){
+  throw Error('Check faculty homepage for '+id)
+ }
+ homepageOverrides.set(id,url)
+}
+function usable(raw,reviewed=false){
  if(!raw||!/^https?:\/\//i.test(raw)||/[<>"]/.test(raw))return false
  try{
   const {hostname,pathname,username,password,port}=new URL(raw)
   if(username||password||port||!hostname.includes('.')||/^[\d.]+$|\.(local|invalid|example)$/.test(hostname))return false
-  if((pathname==='/'||pathname==='/portfolio/')&&/(^lab[.]|lab[.]|lab-)/i.test(hostname))return false
-  return !/lens\.org|hci\.social|osf\.io|oslo\.town|sinc-lab|cbsst\.org|healthlink\.sdsu|hcil\.kaist|create\.uw\.edu|human-ist\.unifr|hci\.uni-hannover|scholar\.google|linkedin|twitter|facebook|researchgate|scopus|dblp\.|semanticscholar|orcid\.|openreview|academia\.edu|youtube|publons|webofscience|github\.com|figshare|wikipedia|instagram|google\.com$|mastodon|bsky\.app|doi\.org|^x\.com$|bit\.ly|tinyurl|loop\.frontiersin/i.test(hostname.replace(/^sites\.google\.com$/,'sites'))&&!/\.pdf$|\/evenementen\/|\/group\/|\/publications\/?$/i.test(pathname)
+  // A reviewed profile may sit under /group/people/ or on a GitLab Pages domain.
+  if(!reviewed&&/\/group\//i.test(pathname))return false
+  if(!reviewed&&(pathname==='/'||pathname==='/portfolio/')&&/(^lab[.]|lab[.]|lab-)/i.test(hostname))return false
+  return !/lens\.org|hci\.social|osf\.io|oslo\.town|sinc-lab|cbsst\.org|healthlink\.sdsu|hcil\.kaist|create\.uw\.edu|human-ist\.unifr|hci\.uni-hannover|scholar\.google|linkedin|twitter|facebook|researchgate|scopus|dblp\.|semanticscholar|orcid\.|openreview|academia\.edu|youtube|publons|webofscience|github\.com|figshare|wikipedia|instagram|google\.com$|mastodon|bsky\.app|doi\.org|^x\.com$|bit\.ly|tinyurl|loop\.frontiersin/i.test(hostname.replace(/^sites\.google\.com$/,'sites'))&&!/\.pdf$|\/evenementen\/|\/publications\/?$/i.test(pathname)
  }catch{return false}
 }
 const notPersonal=/tenure-track-faculty|\/people\/$|faculty-directory$|faculty-at-ccds|\/role\/faculty|\/team$|\/about-us$|\/jxtd.htm|graduate-faculty|\.pdf/i
@@ -480,7 +492,7 @@ for(const oid of authors.keys()){
   }
  }
  function offer(raw,source,weight){
-  if(usable(raw))options.push({home:new URL(raw).href,homeSource:source,weight})
+  if(usable(raw,source==='reviewed'))options.push({home:new URL(raw).href,homeSource:source,weight})
  }
  offer(homepageOverrides.get(oid),'reviewed',10)
  if(r.url&&!notPersonal.test(r.url))offer(r.url,'university',9)
