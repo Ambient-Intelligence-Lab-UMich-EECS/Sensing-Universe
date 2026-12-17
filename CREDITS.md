@@ -248,3 +248,7 @@ The Sensing Universe (`pages/universe/`) lists 1,401 papers and 42 considered: t
 
 - three.js 0.170.0, MIT licence (https://github.com/mrdoob/three.js)
 - Fonts from Google Fonts, SIL Open Font License 1.1: IBM Plex Sans, IBM Plex Mono, Inter, JetBrains Mono
+
+## Homepage marks
+
+The [Ambient Intelligence Lab logo](https://ambient-intelligence-lab-umich-eecs.github.io/ami_lab_website/images/logo.jpg) comes from the lab website. The [University of Michigan horizontal logo](https://commons.wikimedia.org/wiki/File:University_of_Michigan_logo.svg) is the university’s wordmark. Both link to the [AmI Lab](https://ambient-intelligence-lab-umich-eecs.github.io/ami_lab_website/).

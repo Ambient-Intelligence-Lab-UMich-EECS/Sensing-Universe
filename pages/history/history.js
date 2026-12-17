@@ -1,26 +1,12 @@
 ;(() => {
  const root=$('explore')
  let worker, pause=()=>{}
- const caption=$('historyCaption').textContent
- function switchView() {
-  const stats=['#overview','#compare','#papers','#about'].includes(location.hash)
-  pause()
-  root.hidden=stats
-  $('overview').hidden=!stats
-  $('historyCaption').textContent=stats?'Explore the full collection and compare annual publication counts by venue.':caption
-  for(const a of document.querySelectorAll('.historyIntro a')) {
-   if(a.hash===(stats?'#overview':'#explore')) a.setAttribute('aria-current','page')
-   else a.removeAttribute('aria-current')
-  }
-  if(stats) loadVenueDetails()
-  else if(!worker) load()
- }
  function load() {
   root.innerHTML='<p role="status">Loading paper histories…</p>'
   function error() {
    worker?.terminate()
    worker=null
-   root.innerHTML='<p role="alert">Could not load the citation data. <button>Try again</button> or open the <a href="#overview">statistical overview</a>.</p>'
+   root.innerHTML='<p role="alert">Could not load the citation data. <button>Try again</button> or open the <a href="Sensing-Statistics.html">statistical overview</a>.</p>'
    root.querySelector('button').onclick=load
   }
   try {worker=new Worker('pages/history/records.js')} catch {return error()}
@@ -31,16 +17,7 @@
    mountExplorer(papers)
   }
  }
- document.querySelector('.historyIntro nav').addEventListener('click',e=>{
-  const hash=e.target.closest('a')?.hash
-  if(!hash) return
-  e.preventDefault()
-  if(location.hash!==hash) history.pushState(null,'',hash)
-  switchView()
- })
- window.addEventListener('hashchange',switchView)
- switchView()
-
+ load()
  function mountExplorer(papers) {
   const presets=[
    ['Acoustic','Acoustic sensing','Acoustic input, including multimodal papers'],

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<title>Sensing History · Sensing Universe</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="pages/catalog/catalog.css">
+<link rel="stylesheet" href="pages/catalog/navigation.css">
+<script src="pages/catalog/navigation.js"></script>
+<script src="pages/catalog/scope.js"></script>
+<script src="pages/universe/entrance.js" data-shape="history" data-title="Sensing History" data-line="Loading the papers" data-night="#1b1e25" data-day="#f5f7fa"></script>
+<script src="pages/catalog/catalog.js"></script>
+<link rel="stylesheet" href="pages/history/history.css">
+</head>
+<body><main id="app">
+<header id="historyNav"></header>
+<div class="bar intro historyIntro">
+ <div><h1 class="historyTitle">Sensing <span>History</span></h1>
+ <p>Trace research through papers and the citations that connect them.</p></div>
+</div>
+<div id="explore"><p role="status">Loading paper histories…</p></div>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+$('historyNav').innerHTML=Catalog.header('history')
+const n=x=>Number(x).toLocaleString('en-US')
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const norm=s=>String(s).normalize('NFKC').toLowerCase()
+function options(items,selected){return items.map(([v,t])=>'<option value="'+esc(v)+'"'+(String(v)===String(selected)?' selected':'')+'>'+esc(t)+'</option>').join('')}
+</script>
+<script src="pages/catalog/modalities.js"></script>
+<script src="pages/history/timeline.js"></script>
+<script src="semantic/client.js"></script>
+<script src="pages/history/phrases.js"></script>
+<script src="pages/history/relevance.js"></script>
+<script src="pages/history/history.js"></script>
+</body></html>

@@ -1,12 +1,22 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sensing History · Sensing Universe</title>
+<title>Sensing Overview · Sensing Universe</title>
+<script>
+// Route bookmarks from the combined History and Overview page.
+const legacy=new URL(location.href)
+if(legacy.hash==='#explore'||(!['#overview','#compare','#papers','#about'].includes(legacy.hash)
+ && ['q','topic','mode','app','device'].some(k=>legacy.searchParams.has(k)))){
+ const historyPage=new URL('pages/history/index.html',legacy)
+ historyPage.search=legacy.search
+ location.replace(historyPage.href)
+}
+</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="pages/catalog/catalog.css">
 <link rel="stylesheet" href="pages/catalog/navigation.css">
 <script src="pages/catalog/navigation.js"></script>
 <script src="pages/catalog/scope.js"></script>
-<script src="pages/universe/entrance.js" data-shape="history" data-title="Sensing History" data-line="Loading the papers" data-night="#1b1e25" data-day="#f5f7fa"></script>
+<script src="pages/universe/entrance.js" data-shape="history" data-title="Sensing Overview" data-line="Loading publication statistics" data-night="#1b1e25" data-day="#f5f7fa"></script>
 <script src="pages/history/metrics.js"></script>
 <script src="pages/catalog/catalog.js"></script>
 <link rel="stylesheet" href="pages/history/history.css">
@@ -76,19 +86,15 @@ function inSubset(id,r){
  return id==='all'||r.matched===(id==='matched')
 }
 function mount(){
- document.title='Sensing History · Sensing Universe'
+ document.title='Sensing Overview · Sensing Universe'
   const stamp=new Intl.DateTimeFormat('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(data.date+'T00:00:00Z'))
  $('app').innerHTML=
  Catalog.header('statistics')+
  `<div class="bar intro historyIntro">
-   <div><h1 class="historyTitle">Sensing <span>History</span></h1>
-    <p id="historyCaption">Trace research through papers and the citations that connect them.</p></div>
-   <nav class="reports" aria-label="History views">
-    <a href="#explore">Explore</a><a href="#overview">Overview</a>
-   </nav>
+   <div><h1 class="historyTitle">Sensing <span>Overview</span></h1>
+    <p>Explore the collection and compare publication counts by venue.</p></div>
   </div>
-  <div id="explore"><p role="status">Loading paper histories…</p></div>
-  <div id="overview" hidden>
+  <div id="overview">
    <div class="bar overviewTools"><h2>Collection coverage · ${collection.from}–${collection.to}</h2><p>Updated ${stamp}</p></div>
    <div class="metrics">${coverage.map(coverageCard).join('')}</div>
    <p id="coverageNote" hidden></p>
@@ -209,11 +215,5 @@ $('app').addEventListener('change',e=>{
 })
 </script>
 <script src="pages/history/venues.js"></script>
-<script>mount()</script>
-<script src="pages/catalog/modalities.js"></script>
-<script src="pages/history/timeline.js"></script>
-<script src="semantic/client.js"></script>
-<script src="pages/history/phrases.js"></script>
-<script src="pages/history/relevance.js"></script>
-<script src="pages/history/history.js"></script>
+<script>mount();loadVenueDetails()</script>
 </body></html>

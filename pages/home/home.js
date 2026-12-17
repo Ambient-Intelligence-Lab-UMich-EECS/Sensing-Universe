@@ -94,7 +94,7 @@
    const u=r*Math.cos(a),depth=r*Math.sin(a)
    const v=depth*tilt+s.height*radius
    s.x=cx+u*ca-v*sa;s.y=cy+u*sa+v*ca
-   const sz=s.size*Math.min(1.12,Math.max(.69,radius/309))*(1+.18*depth/radius)
+   const sz=s.size*Math.min(1.12,Math.max(.45,radius/309))*(1+.18*depth/radius)
    g.globalAlpha=(light ? .71 : .8)+.16*Math.sin(theta*25+s.phase)
    dot(s.x,s.y,sz*(light?3.25:4.3)*(.71+.29*Math.min(1,s.r*4)),s.color)
    if(sz>1.22){
@@ -164,7 +164,7 @@
  }
  function sync(){
   $('motion').textContent=paused?'▶':'Ⅱ'
-  $('motion').title=paused?'Resume rotation':'Pause rotation'
+  $('motion').title=paused?'Resume animations':'Pause animations'
   $('motion').setAttribute('aria-label',$('motion').title)
   document.body.classList.toggle('paused',paused)
   request()
@@ -177,62 +177,5 @@
  document.addEventListener('visibilitychange',request)
  theme();resize();sync()
 
- // Original line illustrations for the four views.
- function line(path,width=1,alpha=1,cls=''){
-  return '<path d="'+path+'" class="'+cls+'" stroke="currentColor" stroke-width="'+width+'" opacity="'+alpha+'"/>'
- }
- function node(x,y,r=2){
-  return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="currentColor"/><circle cx="'+x+'" cy="'+y+'" r="'+r*2.1+'" fill="currentColor" opacity=".18" class="glint"/>'
- }
- function mapArt(){
-  const hubs=[[76,58],[132,93],[159,41],[220,77],[257,42]]
-  let out=''
-  for(const [i,[x,y]] of hubs.entries()){
-   for(const [u,v] of hubs.slice(i+1))if(Math.hypot(u-x,v-y)<120)out+=line('M'+x+' '+y+'L'+u+' '+v,1.3,.72)
-   for(let j=0;j<14;j++){
-    const a=j*2.4,r=12+random()*25,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r
-    out+=line('M'+x+' '+y+'L'+px+' '+py,.8,.47)+node(px,py,1.1+random())
-   }
-   out+=node(x,y,4)
-  }
-  return out
- }
- function rankArt(){
-  let out=line('M77 51L160 15L243 51Z M90 46L160 21L230 46 M78 56H242 M84 61H236 M84 110H236 M78 116H242 M71 122H249',1.6)
-  for(let i=0;i<6;i++){
-   let x=91+i*25.5
-   out+=line('M'+x+' 65h11l-2 4v34l2 3h-11l2-3V69Z M'+(x+5.5)+' 69v34',1.1,.9)
-  }
-  return out+node(160,36,3.7)+line('M77 51L160 15L243 51',3,1,'pulse')
- }
- function historyArt(){
-  let out='',bars=scope.annual.slice(-15),peak=Math.max(...bars)
-  bars.forEach((count,i)=>{
-   const x=48+16*i,h=count/peak*62
-   out+=line('M'+x+' 115v-'+h,7,.55)+node(x,115-h,1.6)
-   if(i%2===0&&i<12){
-    const end=14-i/2,dx=48+16*end,d='M'+x+' '+(115-h)+'Q'+((x+dx)/2)+' '+(-38+i*13)+' '+dx+' '+(115-bars[end]/peak*62)
-    out+=line(d,1.1,.65)+line(d,2.1,1,'pulse')
-   }
-  })
-  return out
- }
- function worldArt(){
-  const xy=(x,y,z)=>[160+(x-y)*.92,85+(x+y)*.34-z].join(' ')
-  let out=''
-  for(let i=-50;i<=50;i+=10)out+=line('M'+xy(i,-50,0)+'L'+xy(i,50,0)+'M'+xy(-50,i,0)+'L'+xy(50,i,0),.8,.44)
-  function box(x,y,w,d,h){
-   const pts=[[x,y],[x+w,y],[x+w,y+d],[x,y+d]]
-   const face=(a,alpha)=>'<path fill="currentColor" fill-opacity="'+alpha+'" stroke="currentColor" d="M'+a.join('L')+'Z"/>'
-   const top=pts.map(([a,b])=>xy(a,b,h)),bt=pts.map(([a,b])=>xy(a,b,0))
-   return face(top,.23)+face([bt[1],bt[2],top[2],top[1]],.08)+face([bt[2],bt[3],top[3],top[2]],.15)
-  }
-  for(const p of [[-40,-40,19,20,23],[-8,-38,21,24,47],[25,-32,20,28,20],[-34,0,18,22,37],[1,6,31,24,16],[14,36,16,10,8]])out+=box(...p)
-  out+=line('M'+xy(3,-26,48)+'v-14',1.5)+node(187,15,2)
-  for(const r of [8,14,20])out+='<ellipse cx="187" cy="15" rx="'+r+'" ry="'+r*.42+'" stroke="currentColor" opacity=".65" class="glint"/>'
-  return out
- }
- document.querySelectorAll('.art').forEach((el,i)=>{
-  el.innerHTML='<svg viewBox="0 0 320 138" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+[mapArt,rankArt,historyArt,worldArt][i]()+'</svg>'
- })
+ $('aboutHome').onclick=()=>$('aboutProject').showModal()
 })()

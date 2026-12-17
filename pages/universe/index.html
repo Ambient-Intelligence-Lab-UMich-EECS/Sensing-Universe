@@ -2416,8 +2416,9 @@ function renderOverview() {
        h("p",{class:"note"},"Research on communication, system optimization, interface design or algorithms qualifies when it addresses a concrete sensing task.")),
     sec("Explore",kv([
       ["Sensing Rankings",nav("../../Sensing-Universe.html?view=ranking","Universities and authors")],
-      ["Sensing History",nav("../../Sensing-Statistics.html","Annual and venue coverage")],
-      ["Environments",nav("../world/index.html","Explore Sensing World")],
+      ["Sensing History",nav("../../pages/history/index.html","Research timelines and citations")],
+      ["Sensing World",nav("../world/index.html","Interactive environments")],
+      ["Sensing Overview",nav("../../Sensing-Statistics.html","Annual and venue coverage")],
       ["Data",nav("../../kb.json","Public knowledge base (JSON)")],
       ["Repository",nav("https://github.com/Ambient-Intelligence-Lab-UMich-EECS/Sensing-Universe","GitHub")]
     ])),
@@ -3259,7 +3260,7 @@ function tourSteps() {
       text: `Browse ${CORE.length.toLocaleString()} papers on sensing people, objects and environments. Follow citations, compare papers and discover applications. Use the arrow keys to continue, or Esc to leave.`,
       go: () => { if (state.panel) closeDrawer(); toMap(null); } },
     { el: "#site", title: "Explore the collection",
-      text: "Browse papers and venue coverage by year in Sensing History. Compare universities and authors in Sensing Rankings." },
+      text: "Trace topics in Sensing History, compare universities and authors in Sensing Rankings, and see venue coverage in Sensing Overview." },
     { title: "Universe: the graph", go: () => toMap(null),
       text: "Each dot is a paper; its size counts the citations from the other papers. Lines are citations and shared labels; the papers drift toward their modality, and the colours show it. Scroll to zoom, drag to pan, click a dot to open its paper." },
     { el: "#lensBtns", title: "Look through one dimension", go: () => toMap(hasScen ? "scenario" : "modality"),

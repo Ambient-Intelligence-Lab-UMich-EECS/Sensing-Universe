@@ -1,8 +1,8 @@
 #site {
  --nav-link:var(--link,var(--second));--nav-line:var(--border,var(--line-strong));
  display:flex;align-items:center;justify-content:space-between;gap:12px;
- min-width:0;min-height:48px;border-bottom:1px solid var(--nav-line);
- font:500 13px/1.25 var(--font,var(--body));color:var(--text-2,var(--ink-2));
+ min-width:0;min-height:55px;border-bottom:1px solid var(--nav-line);
+ font:500 16px/1.25 var(--font,var(--body));color:var(--text-2,var(--ink-2));
 }
 #site nav,#site .siteActions {display:flex;align-items:center}
 #site nav {gap:clamp(15px,2.3vw,32px);align-self:stretch}
@@ -13,30 +13,36 @@
 #site a[aria-current] {font-weight:650}
 #site a[aria-current]:after {content:"";position:absolute;inset:auto 0 -1px;height:2px;background:currentColor}
 #site .siteActions {flex:none;gap:10px}
-#site button {display:inline-flex;align-items:center;justify-content:center;min-height:30px;height:30px;cursor:pointer;border:1px solid var(--nav-line);border-radius:8px;color:inherit;background:var(--panel);width:32px;padding:0}
+#site button {display:inline-flex;align-items:center;justify-content:center;min-height:35px;height:35px;cursor:pointer;border:1px solid var(--nav-line);border-radius:8px;color:inherit;background:var(--panel);width:35px;padding:0}
 #site button:hover {color:var(--nav-link);border-color:currentColor}
-#site #spBtn {width:auto;color:#352300;background:#ffd56b;border-color:#e3ac32;padding:0 11px;font:650 12px var(--font,var(--body));white-space:nowrap}
+#site #spBtn {width:auto;color:#352300;background:#ffd56b;border-color:#e3ac32;padding:0 11px;font:650 14px var(--font,var(--body));white-space:nowrap}
 #site #spBtn:hover {background:#ffe395}
-#site button svg {width:17px;height:17px}
+#site button svg {width:19px;height:19px}
 :root[data-theme=dark] #site button .moon,:root[data-theme=light] #site button .sun {display:none}
 .siteSuggest {position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:transparent;overflow:hidden}
 .siteSuggest iframe {display:block;border:0;width:100%;height:100%}
 .siteSuggest::backdrop {background:#080e1980}
 body:has(.siteSuggest[open]) {overflow:hidden}
-@media(max-width:850px){
- #site {font-size:12px}
- #site nav {gap:13px}
- #site .siteHome span {display:none}
+@media(max-width:1150px){
+ #site{font-size:15px}
+ #site nav{gap:15px}
+ #site #spBtn{font-size:13px}
 }
-@media(max-width:740px){
- #site {display:grid;grid-template-columns:minmax(0,1fr);gap:5px;padding-bottom:5px}
- #site nav {display:flex;justify-content:space-between;gap:5px}
- #site a {min-height:36px}
+@media(max-width:1010px){
+ #site .sitePrefix {display:none}
+ #site nav{gap:clamp(13px,2.3vw,24px)}
+}
+@media(max-width:830px){
+ #site .siteHome span{display:none}
+ #site{font-size:14px}
+ #site nav{gap:14px}
+}
+@media(max-width:715px){
+ #site {display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding-bottom:6px}
+ #site nav {display:flex;justify-content:space-between;gap:3px}
+ #site a {min-height:40px;justify-content:center;font-size:clamp(11px,3.25vw,15px)}
  #site .siteActions {justify-content:flex-end}
- #site #spBtn {font-size:11.5px}
-}
-@media(max-width:480px){
- #site nav {display:grid;grid-template-columns:28px repeat(4,minmax(0,1fr));gap:4px}
- #site a {white-space:normal;text-align:center;justify-content:center;min-height:42px;padding:0 4px;font-size:12px}
- #site a span span {display:block}
+ #site #spBtn {font-size:12px}
+ #site button{min-height:31px;height:31px}
+ #site .siteHome img {width:23px;height:23px}
 }
