@@ -41,4 +41,7 @@ function output(file,id,data){
 }
 output('catalog/scope','SensingScope',summary)
 output('history/metrics','HistoryMetrics',{multi,cross})
+// Keep the landing page independent of the full graph and its search model.
+const stars=papers.map(p=>[p.key,p.name,p.venue.year,p.venue.short]).sort((a,b)=>a[2]-b[2])
+output('home/stars','SensingStars',stars)
 console.log(summary)

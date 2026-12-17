@@ -4,7 +4,7 @@ An interactive map and library of ubiquitous and wearable sensing research from 
 
 ## Local preview
 
-Run `python3 tools/preview.py` from this directory. Visit [the graph](http://127.0.0.1:8765/), [the paper library](http://127.0.0.1:8765/Sensing-Universe.html), [History](http://127.0.0.1:8765/Sensing-Statistics.html) and [Overview](http://127.0.0.1:8765/Sensing-Statistics.html#overview) or [Sensing World](http://127.0.0.1:8765/pages/world/index.html#home). The server listens only on the loopback interface. Use HTTP so that the search worker and 3D models can load.
+Run `python3 tools/preview.py` from this directory. Visit [the homepage](http://127.0.0.1:8765/), [the graph](http://127.0.0.1:8765/pages/universe/), [the paper library](http://127.0.0.1:8765/Sensing-Universe.html), [History](http://127.0.0.1:8765/Sensing-Statistics.html) and [Overview](http://127.0.0.1:8765/Sensing-Statistics.html#overview) or [Sensing World](http://127.0.0.1:8765/pages/world/index.html#home). The server listens only on the loopback interface. Use HTTP so that the search worker and 3D models can load.
 
 ## Scope
 
@@ -22,7 +22,7 @@ The graph uses the original Sense2Sim Hub paper keys for deep links, including `
 - `python3 tools/build-library.py /path/to/local/Sensing-Universe.html` imports the bilingual library and rankings from the local catalog.
 - `python3 tools/update-reports.py /path/to/local` copies the cumulative reports and statistics tables.
 - `python3 tools/rebuild-universe-search.py` regenerates the local search index. The script documents the required Python packages, Node version and optional abstract input. Keep private datasets outside this checkout.
-- `node tools/build-history-metrics.cjs` updates the full collection counts and the paper subsets for the 2012–2026 venue report. Add `--check` to verify the generated files.
+- `node tools/build-history-metrics.cjs` updates the homepage paper index, full collection counts and the paper subsets for the 2012–2026 venue report. Add `--check` to verify the generated files.
 - `node tools/build-history-phrases.cjs /path/to/private/kb.json` updates the History phrase index. The browser checks whole phrases against unordered fingerprints of abstract and keyword text. These fingerprints allow membership tests and do not provide encryption.
 - `python3 tools/check.py` checks the public subsets and links without using the network.
 

@@ -4,17 +4,78 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sensing Universe · University of Michigan</title>
-<meta name="description" content="Explore ubiquitous and wearable sensing papers, citation links and 3D scenarios from the Ambient Intelligence Lab at the University of Michigan.">
+<meta name="description" content="Explore research in ubiquitous and wearable sensing through a paper map, university and author rankings, citation histories and interactive 3D environments.">
 <link rel="icon" href="favicon.svg">
-<link rel="canonical" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sensing-Universe/pages/universe/">
-<style>body{font:16px/1.6 system-ui;background:#15181e;color:#ebf2f8;max-width:54rem;margin:12vh auto;padding:24px}a{color:#9bd6c6;margin-right:16px}</style>
-<script>location.replace("pages/universe/index.html"+location.search+location.hash)</script>
+<link rel="canonical" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sensing-Universe/">
+<script>
+// Existing paper, lens and suggestion bookmarks still open on the map.
+if((location.hash && !['#components','#collection'].includes(location.hash)) || new URLSearchParams(location.search).has('doi')){
+ location.replace('pages/universe/index.html'+location.search+location.hash)
+}
+</script>
+<link rel="stylesheet" href="pages/catalog/catalog.css">
+<link rel="stylesheet" href="pages/catalog/navigation.css">
+<link rel="stylesheet" href="pages/home/home.css">
+<script src="pages/catalog/navigation.js"></script>
+<script src="pages/catalog/catalog.js"></script>
+<script src="pages/catalog/scope.js"></script>
+<script defer src="pages/home/stars.js"></script>
+<script defer src="pages/home/home.js"></script>
 </head>
 <body>
-<h1>Sensing Universe</h1>
-<nav><a href="pages/universe/index.html">Sensing Universe</a>
-<a href="Sensing-Universe.html?view=ranking">Sensing Rankings</a>
-<a href="Sensing-Statistics.html">Sensing History</a>
-<a href="pages/world/index.html">Sensing World</a></nav>
+<div class="wrap">
+<header id="homeNav"></header>
+<script>document.getElementById('homeNav').innerHTML=SensingNav.header('home')</script>
+<main>
+<section class="hero" aria-labelledby="headline">
+ <div class="heroCopy">
+  <div class="lab"><i></i>Ambient Intelligence Lab <span>University of Michigan</span></div>
+  <h1 id="headline">Sensing<br><em>Universe</em></h1>
+  <p>Explore how <strong>ubiquitous sensing</strong> and <strong>wearable sensing</strong> help us understand people, objects, and environments.</p>
+  <div class="calls"><a class="start" href="pages/universe/index.html">Explore the map <span>↗</span></a><a class="more" href="#components">See all four views <span>↓</span></a></div>
+ </div>
+ <div class="sky" id="sky">
+  <canvas id="galaxy" aria-hidden="true"></canvas>
+  <div id="beacons" aria-label="Featured papers"></div>
+  <div id="starHint" hidden></div>
+  <div class="skyTools"><button type="button" id="motion" aria-label="Pause rotation" title="Pause rotation">Ⅱ</button><span>Each star is a paper · Drag to rotate</span></div>
+ </div>
+</section>
+<a href="Sensing-Statistics.html#overview" class="ribbon" id="collection" aria-label="Collection coverage and venue statistics">
+ <span><b data-count="papers"></b>Papers <small id="period"></small></span>
+ <span><b data-count="modalities"></b>Sensing modalities</span>
+ <span><b data-count="venues"></b>Venues</span>
+ <span><b data-count="authors"></b>Authors with ORCID</span>
+ <span><b data-count="institutions"></b>Institutions</span>
+ <span class="next" aria-hidden="true">↗</span>
+</a>
+<section id="components" aria-label="Four ways to explore the collection">
+ <div class="sectionHead"><h2>Explore the collection</h2><a href="Sensing-Statistics.html#overview">View statistics ↗</a></div>
+ <div class="portals">
+  <a class="portal paperMap" href="pages/universe/index.html">
+   <div class="art"></div>
+   <h3>Sensing Universe <span>↗</span></h3>
+   <p>Follow citations between papers. Regroup the map by sensing modality, application, or research community.</p>
+  </a>
+  <a class="portal rank" href="Sensing-Universe.html?view=ranking">
+   <div class="art"></div>
+   <h3>Sensing Rankings <span>↗</span></h3>
+   <p>Compare universities or authors by publication count and contribution. Filter by region, year, or venue.</p>
+  </a>
+  <a class="portal history" href="Sensing-Statistics.html">
+   <div class="art"></div>
+   <h3>Sensing History <span>↗</span></h3>
+   <p>Search a topic and play its timeline. See each year’s most cited paper and trace the references connecting them.</p>
+  </a>
+  <a class="portal world" href="pages/world/index.html">
+   <div class="art"></div>
+   <h3>Sensing World <span>↗</span></h3>
+   <p>Walk through 3D spaces. Select a device, person, or object to discover what researchers can sense there.</p>
+  </a>
+ </div>
+</section>
+<footer><h2>What we include</h2><p>We include studies that use sensor data to detect, understand, or infer the states, behaviors, or properties of people, objects, or environments. The collection is curated by the Ambient Intelligence Lab at the University of Michigan.</p></footer>
+</main>
+</div>
 </body>
 </html>

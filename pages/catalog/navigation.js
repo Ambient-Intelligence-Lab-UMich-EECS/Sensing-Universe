@@ -22,7 +22,8 @@ const SensingNav=(()=>{
   const links=pages.map(([id,name,path])=>'<a data-tab="'+id+'" '+(active===id?'aria-current="page" ':'')+'href="'+prefix+path+'"><span>Sensing <span>'+name+'</span></span></a>').join('')
   const svg=(cls,d)=>'<svg class="'+cls+'" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
   const icons=svg('sun','M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0')+svg('moon','M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z')
-  return '<div id="site"><nav aria-label="Main">'+links+'</nav><div class="siteActions">'+
+  const home='<a class="siteHome" href="'+prefix+'index.html" aria-label="Home" title="Sensing Universe home" '+(active==='home'?'aria-current="page"':'')+'><img src="'+prefix+'favicon.svg" width="26" height="26" alt=""><span>Home</span></a>'
+  return '<div id="site"><nav aria-label="Main">'+home+links+'</nav><div class="siteActions">'+
    '<button type="button" id="spBtn" aria-haspopup="dialog" '+(active==='map'?'aria-controls="spWrap"':'data-suggest')+'>Suggest and Correct!</button>'+
    '<button type="button" id="'+(active==='world'?'theme':'themeBtn')+'" aria-label="Toggle light and dark themes" title="Toggle light and dark themes" data-now="'+root.dataset.theme+'">'+icons+'</button></div></div>'
  }
