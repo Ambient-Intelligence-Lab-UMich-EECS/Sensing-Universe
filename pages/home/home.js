@@ -19,19 +19,6 @@
    height:jitter()*(.045+.13*(1-r)**3),phase:random()*tau,size:.46+random()**4*1.75,
    color:r<.13?0:r<.29?1:arm===3||arm===1?4:arm===2?3:2}
  })
- const labels=[['pu2013wisee',.25,.18,2],['wang2016llap',.82,.27,3],['chen2021magx',.66,.79,4]]
- const selected=labels.map(([k,x,y,color])=>{
-  const star=stars.find(s=>s.paper[0]===k)
-  if(!star)return null
-  star.beacon=true
-  const a=document.createElement('a'),detail=document.createElement('small')
-  a.href=url(star.paper)
-  detail.textContent=star.paper[2]
-  a.append(star.paper[1],detail)
-  a.style.left=x*100+'%';a.style.top=y*100+'%'
-  $('beacons').append(a)
-  return {star,x,y,color,a}
- }).filter(Boolean)
  let w,h,cx,cy,radius,dpr,light,palette,sprites,theta=0,tilt=.49,drag,paused=reduced.matches
  let frame=0,last=0,visible=true,hover=null,started=performance.now()
  function glow(color){
@@ -45,7 +32,6 @@
   light=document.documentElement.dataset.theme==='light'
   palette=light?['#d88e24','#3883c8','#1a63c3','#008d88','#785ada']:['#fff2c5','#c8e9ff','#62a7ff','#5cf5e0','#bf95ff']
   sprites=palette.map(glow)
-  for(const item of selected)item.a.style.setProperty('--star',palette[item.color])
   request()
  }
  function resize(){
@@ -88,7 +74,6 @@
   orbit(radius*.73,radius*tilt*.73,angle,.23)
   g.setLineDash([])
   for(const s of stars){
-   if(s.beacon)continue
    const a=s.a+theta+spin*s.r
    const r=radius*s.r*(1+.35*spin)
    const u=r*Math.cos(a),depth=r*Math.sin(a)
@@ -101,18 +86,6 @@
     g.fillStyle=light?palette[s.color]:'#eaf6ff'
     g.fillRect(s.x-.75,s.y-.75,1.5,1.5)
    }
-  }
-  // Label positions stay stable while the surrounding spiral turns.
-  for(const {x,y,a,star,color} of selected){
-   const px=cx+(x-.5)*sky.clientWidth,py=y*h
-   const dx=(px-cx)*.68,dy=(py-cy)*.62
-   star.x=cx+dx;star.y=cy+dy
-   g.globalAlpha=.77;g.strokeStyle=palette[color];g.lineWidth=1
-   g.beginPath();g.moveTo(px,py);g.lineTo(px,star.y);g.lineTo(star.x,star.y);g.stroke()
-   g.globalAlpha=1
-   dot(star.x,star.y,17,color)
-   g.beginPath();g.arc(star.x,star.y,6.8,0,tau);g.stroke()
-   g.globalAlpha=.38;g.beginPath();g.arc(star.x,star.y,11+Math.sin(theta*37+color)*2,0,tau);g.stroke()
   }
   if(hover){
    g.globalAlpha=1;g.lineWidth=1.4;g.strokeStyle=light?'#112953':'#fff'
@@ -177,5 +150,4 @@
  document.addEventListener('visibilitychange',request)
  theme();resize();sync()
 
- $('aboutHome').onclick=()=>$('aboutProject').showModal()
 })()

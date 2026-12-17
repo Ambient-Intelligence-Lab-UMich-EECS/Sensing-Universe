@@ -27,6 +27,8 @@
   var scope = window.SensingScope;
   var held = false, canLeave = false;
   var NIGHT = ds.night || "#04070d", DAY = ds.day || "#f4f6fa";
+  // Only Universe displays the graph layout's own progress directly.
+  var paced = SHAPE !== "universe";
   var MIN_MS = 4800;   // shown at least this long, so it never flashes
   var CAP_MS = 45000;  // and never longer than this
   var SETTLE_MS = 2000; // after ready: at most this long waiting for even frames
@@ -426,6 +428,13 @@
       if (gone || left) return;
       gone = true;
       var now=performance.now();
+      if (paced) {
+        // Reserve the final stretch until the page can be shown, even on a slow load.
+        finishFrom = progress;
+        finishStart = now;
+        finishEnd = Math.max(T0 + MIN_MS, now + FORM_MS);
+        return;
+      }
       setTimeout(function () {
         canLeave=true;
         if(!held) leave(false);
@@ -444,22 +453,45 @@
     if (readyAt || left) return;
     if (HOLD ? !api._ready : !loaded) return;
     readyAt = performance.now();
-    showProgress(1);
-    if(lineEl) lineEl.textContent='Ready';
-    if(held) skipButton.textContent='Enter →';
+    if (!paced) markReady();
+    else lineEl.textContent = 'Opening ' + ds.title + '…';
     settle();
   }
   api.ready = function () { api._ready = true; maybeReady(); };
-  var progress=0;
+  var progress=0, finishFrom=0, finishStart=0, finishEnd=0;
+  function markReady() {
+    showProgress(1);
+    lineEl.textContent='Ready';
+    if (held) skipButton.textContent='Enter →';
+  }
+  function paceBar(now) {
+    if (left) return;
+    if (finishEnd && now >= finishEnd) {
+      markReady();
+      canLeave = true;
+      // Show one full frame at 100%, with no second timer or fade afterwards.
+      requestAnimationFrame(function () { if (!held) leave(true); });
+      return;
+    }
+    if (finishEnd) {
+      showProgress(finishFrom + (1 - finishFrom) * (now - finishStart) / (finishEnd - finishStart));
+    } else {
+      var elapsed = Math.max(0, now - T0);
+      var ramp = .03 + .97 * elapsed / MIN_MS;
+      showProgress(ramp < .88 ? ramp : .88 + .09 * (1 - Math.exp(-10 * (ramp - .88))));
+    }
+    requestAnimationFrame(paceBar);
+  }
   function showProgress(f) {
     progress=Math.max(progress,Math.min(1,f));
     if(!fill)return;
     fill.style.transform='scaleX('+progress+')';
-    beam.setAttribute('aria-valuenow',Math.round(100*progress));
+    var percent = String(paced ? Math.floor(100*progress) : Math.round(100*progress));
+    if (beam.getAttribute('aria-valuenow') !== percent) beam.setAttribute('aria-valuenow',percent);
   }
   api.progress = function (f, words) {
     if (left || readyAt) return;
-    if (Number.isFinite(f)) showProgress(Math.min(.99,f));
+    if (!paced && Number.isFinite(f)) showProgress(Math.min(.99,f));
     if (typeof f === "number") post({ type: "progress", f: Math.min(0.94, f) });
     if (words != null && lineEl && lineEl.textContent !== words) lineEl.textContent = words;
   };
@@ -537,6 +569,10 @@
     var fill=document.createElement('span'); fill.className='s2s-fill'; beam.append(fill);
     capEl.append(h,summary,stats,beam,lineEl);
     showProgress(.03);
+    if (paced) {
+      fill.style.transition = 'none';
+      requestAnimationFrame(paceBar);
+    }
     var actions=document.createElement('div'); actions.className='s2s-actions';
     var skipButton=document.createElement('button'),holdButton=document.createElement('button');
     holdButton.type=skipButton.type='button';
@@ -544,8 +580,8 @@
     holdButton.onclick=function(){
       held=!held;
       holdButton.textContent=held?'Resume':'Keep open';
-      skipButton.textContent=held && readyAt?'Enter →':'Skip intro →';
-      if(!held && canLeave) leave(false);
+      skipButton.textContent=held && (paced ? canLeave : readyAt)?'Enter →':'Skip intro →';
+      if(!held && canLeave) leave(paced);
     };
     skipButton.onclick=function(){ leave(true); };
     actions.append(holdButton,skipButton);

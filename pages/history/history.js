@@ -8,13 +8,14 @@
    worker=null
    root.innerHTML='<p role="alert">Could not load the citation data. <button>Try again</button> or open the <a href="Sensing-Statistics.html">statistical overview</a>.</p>'
    root.querySelector('button').onclick=load
+   window.S2S_ENTRANCE?.ready()
   }
   try {worker=new Worker('pages/history/records.js')} catch {return error()}
   worker.onerror=error
   worker.onmessage=({data:papers})=>{
    worker.terminate()
    if(!papers?.length) return error()
-   mountExplorer(papers)
+   try { mountExplorer(papers) } finally { window.S2S_ENTRANCE?.ready() }
   }
  }
  load()
