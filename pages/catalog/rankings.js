@@ -27,8 +27,7 @@ function showRankings(){
  const display=d=>d==='signals'?'Modalities':'Venues'
  const metrics={adjusted:'Adjusted',n:'Papers'}
  let university=params.get('group')!=='authors',covered=0,loading=false,loadError=false
- // Group the country codes in the current university directory. Filtering
- // before aggregation keeps coverage, rank numbers and exports regional.
+ // Both tabs use affiliation countries. Filter before assigning regional ranks.
  const regions=[
   ['north-america','North America','US CA MX CR CU DO PA JM GT HN NI SV TT'],
   ['south-america','South America','AR BO BR CL CO EC GY PE PY SR UY VE'],
@@ -47,8 +46,17 @@ function showRankings(){
  }
  function initRegions(){
   if(countries)return
-  const directory={...window.facultyIndex.schools,...window.universityIndex.schools}
-  const codes=new Set(Object.values(window.facultyIndex.records).map(job=>directory[job.id][1]).filter(Boolean))
+  const codes=new Set()
+  if(university){
+   const directory={...window.facultyIndex.schools,...window.universityIndex.schools}
+   for(const job of Object.values(window.facultyIndex.records))codes.add(directory[job.id][1])
+  }else{
+   for(const site of Object.values(window.authorSites))for(const code of site.countries||[])codes.add(code)
+  }
+  codes.delete(null)
+  // A country can have ranked authors but no ranked universities. Preserve
+  // that selection across tabs rather than silently showing worldwide ranks.
+  if([...areas.values()].some(area=>area.has(region)))codes.add(region)
   const names=Intl.DisplayNames && new Intl.DisplayNames('en',{type:'region'})
   countries=[...codes].filter(c=>c!=='US').map(c=>[c,names?.of(c)||c]).sort((a,b)=>a[1].localeCompare(b[1],'en'))
   if(!areas.has(region)&&!codes.has(region))region=''
@@ -92,7 +100,7 @@ function showRankings(){
   const theme=q.get('theme')
   path.search='?view=ranking'
   if(!university)q.set('group','authors')
-  else if(region)q.set('region',region)
+  if(region)q.set('region',region)
   if(theme)q.set('theme',theme)
   if(dim==='venues')q.set('by',dim)
   for(const d of Object.keys(dims))if(active[d].size!==dims[d].length)q.set(d,[...active[d]].join(','))
@@ -114,12 +122,16 @@ function showRankings(){
    document.head.append(script)
   })
  }
- // Only the Authors view needs the general link index. A missing file must not block ranking.
- let siteLoad
+ // Worldwide author ranks remain available even if the affiliation index fails.
+ let siteLoad,siteError=false
  function loadSites(){
   if(window.authorSites||siteLoad)return
   siteLoad=load('author-sites').then(()=>{
-   if(window.authorSites&&!university)renderRows()
+   siteError=!window.authorSites
+   if(!university){
+    if(region)calculate()
+    else if(!siteError){initRegions();renderRows()}
+   }
   })
  }
  function loadSchools(){
@@ -131,11 +143,24 @@ function showRankings(){
    if(university)calculate()
   })
  }
+ function inRegion(code){
+  const area=areas.get(region)
+  return area?area.has(code):code===region
+ }
+ function authorRanks(){
+  if(window.authorSites)initRegions()
+  else loadSites()
+  if(!region)return getRanks(scope)
+  covered=0
+  if(!window.authorSites)return []
+  const local=getRanks(scope).filter(a=>authorSite(a).countries?.some(inRegion))
+  covered=new Set(local.flatMap(a=>a.papers)).size
+  return orderRanks(local)
+ }
  function universityRanks(){
   covered=0
   if(!window.universityIndex||!window.facultyIndex){loadSchools();return []}
   initRegions()
-  const area=areas.get(region)
   const groups=new Map(),matched=new Set()
   // Aggregate each author's full filtered history under a single current role.
   // Publication affiliations are consulted only in the paper drill-down.
@@ -146,7 +171,7 @@ function showRankings(){
    const oid=job.id
    if(!groups.has(oid)){
     const [name,country,abbreviations,aliases]=window.universityIndex.schools[oid]||schools[oid]
-    if(region && !(area?area.has(country):country===region))continue
+    if(region&&!inRegion(country))continue
     groups.set(oid,{oid,name,country,search:norm([name,country,...abbreviations,...aliases].join(' ')),
      faculty:[],credits:new Map(),earliest:author.earliest,latest:author.latest})
    }
@@ -180,8 +205,7 @@ function showRankings(){
    if(s)countInto(facetCounts.venues,[venueKey(p.venue)])
    if(v&&s)scope.push(p)
   }
-  if(!university)loadSites()
-  ranked=university?universityRanks():getRanks(scope)
+  ranked=university?universityRanks():authorRanks()
   filterNames()
   facets()
  }
@@ -194,6 +218,7 @@ function showRankings(){
  }
  function choices(arr,sel){return options(arr.map(k=>[k,k]),sel)}
  function mount(){
+  countries=undefined
   document.title='Sensing Rankings · Sensing Universe'
     const prompt=university?'University, faculty or ORCID':'Find an author by name or ORCID'
   const pager='<div class="row"><button id="prev">'+'Previous'+'</button><button id="next">'+'Next'+'</button></div>'
@@ -203,7 +228,7 @@ function showRankings(){
    '<button data-entity="authors" aria-pressed="'+!university+'">'+'Authors'+'</button>'+
    '<button data-entity="universities" aria-pressed="'+university+'">'+'Universities'+'</button></div>'+
    '<div class="row period">'+
-   (university?'<label>Region<select id="region">'+regionOptions()+'</select></label>':'')+
+   '<label>Region<select id="region">'+regionOptions()+'</select></label>'+
    '<label>'+'From'+'<select id="from">'+choices([...yearValues].reverse(),from)+'</select></label>'+
    '<label>'+'To'+'<select id="to">'+choices(yearValues,to)+'</select></label>'+
    '<label>'+'Signal use'+select('mode','Signal use',[['','All uses'],...labelsFor(modes)])+'</label></div></div>'+
@@ -221,7 +246,7 @@ function showRankings(){
     'Region uses the current university’s location. Ranks and faculty coverage are recalculated within the selected region. The year range filters publication dates. Each faculty member’s papers follow them to their current university, including work published elsewhere. Expand a name for modality and venue distributions.'+
     '</p><p>'+'We use reviewed university profiles first, then the most recently started faculty appointment on ORCID with no past end date. Emeritus faculty are included. We exclude visiting and adjunct roles, unresolved ties and authors without a linked ORCID. Public records can be incomplete or outdated.'+
     '</p><p>'+'A university sums only its ranked faculty members’ shares. Each university counts a paper once, even with several faculty coauthors. Matched papers have at least one ranked faculty author.':
-   'All authors with an ORCID are eligible, regardless of faculty status. We use reviewed faculty profiles and open ORCID appointments. When neither is available, we show the latest affiliation listed on a paper in the collection (*). This may have changed. Publication filters do not change the affiliation. Expand a name for the source and profile links.')+
+   'All authors with an ORCID are eligible, regardless of faculty status. We use reviewed faculty profiles and open ORCID appointments. When neither is available, we show the latest affiliation listed on a paper in the collection (*). This may have changed.</p><p>Region uses the displayed affiliation. An author with several locations qualifies in each matching region and counts once per ranking. Authors without a known location appear only under Worldwide. Publication filters change paper counts, not affiliations. Expand a name for the source and profile links.')+
    '</p><p>'+'Each paper counts once per modality and once in the combined total. Data tags describe the observations. Paper details link to evidence for supplemental modality labels. Ties share a rank. Search preserves ranks within your filters.'+'</p></details>'+
    (university?'':'<span class="affiliationKey">* Latest paper affiliation</span>')+
    '</div><div id="list"></div><div class="page"><span id="result"></span>'+pager+'</div></section></div></div>'
@@ -334,12 +359,12 @@ function showRankings(){
   return a.job||window.authorSites?.[a.oid]||{}
  }
  function affiliation(a,full=false){
-  const place=authorSite(a).affiliation
+  const {affiliation:place,countries:codes}=authorSite(a)
   if(!place)return full?'<p class="affiliationSource">No affiliation on file</p>':''
   const [name,source,date]=place
   const byline=source==='Paper'
   const evidence=byline?'Latest paper affiliation · '+date:source+' · checked '+date
-  const label=esc(name+' · '+evidence)
+  const label=esc([name,codes?.join(' / '),evidence].filter(Boolean).join(' · '))
   if(full)return '<p class="affiliationSource">'+label+'</p>'
   return '<small class="affiliation" title="'+label+'">'+(byline?'<span aria-label="Latest paper affiliation">* </span>':'')+esc(name)+'</small>'
  }
@@ -396,13 +421,18 @@ function showRankings(){
  function renderRows(){
   const pages=Math.ceil(rows.length/pageSize)
   const keys=Object.keys(metrics)
-  $('totals').innerHTML=metric(entityCountLabel(),rows.length)+(university?
-    '<span>'+('<strong>'+number(covered)+'</strong> of '+number(scope.length)+' papers with ranked faculty')+'</span>':
+  $('totals').innerHTML=metric(entityCountLabel(),rows.length)+(university||region?
+    '<span><strong>'+number(covered)+'</strong> of '+number(scope.length)+' papers with ranked '+(university?'faculty':'authors')+'</span>':
     metric('papers in scope',scope.length))
   $('done').textContent=('Show '+number(rows.length)+' '+entityCountLabel())
   $('prev').disabled=index===0;$('next').disabled=index+1>=pages;$('export').disabled=!rows.length
   $('result').textContent=pages?('Page '+(index+1)+' of '+pages):''
   if($('facultyExport'))$('facultyExport').disabled=!rows.length
+  if(!university&&region&&!window.authorSites){
+   $('totals').textContent=''
+   $('list').innerHTML='<p class="empty">'+(siteError?'Author affiliations unavailable. <button id="retrySites">Retry</button>':'Loading author affiliations…')+'</p>'
+   return
+  }
   if(university&&(!window.universityIndex||!window.facultyIndex)){
    $('totals').textContent=''
    $('list').innerHTML='<p class="empty">'+(loadError?'University index unavailable.'+' <button id="retry">'+'Retry'+'</button>':'Loading university affiliations…')+'</p>'
@@ -425,12 +455,12 @@ function showRankings(){
   const keys=Object.keys(metrics)
   const cols=dims[dim]
   const header=['Rank',entity(),...(university?['Institution ID','Country code','Matched faculty']:['ORCID']),...keys.map(k=>metrics[k]),'Earliest','Latest',...cols.map(label)]
-  if(!university)header.push('Homepage','Homepage source','DBLP','ORCID profile','Latest affiliation','Affiliation source','Source date')
+  if(!university)header.push('Homepage','Homepage source','DBLP','ORCID profile','Latest affiliation','Affiliation source','Source date','Country codes')
   saveCSV([header,...rows.map(r=>{
    const m=new Map(breakdown(r,dim))
    const site=authorSite(r)
    return [r.rank,r.name,r.oid,...(university?[r.country,r.faculty.length]:[]),...keys.map(k=>k==='adjusted'?r[k].toFixed(6):r[k]),r.earliest,r.latest,...cols.map(k=>m.get(k)||0),
-    ...(university?[]:[site.home||'',homeSource(site),site.dblp||'','https://orcid.org/'+r.oid,...(site.affiliation||['','',''])])]
+    ...(university?[]:[site.home||'',homeSource(site),site.dblp||'','https://orcid.org/'+r.oid,...(site.affiliation||['','','']),(site.countries||[]).join(' / ')])]
   })],'rankings-'+(university?'universities-':'authors-')+dim)
  }
  const app=$('app')
@@ -513,6 +543,7 @@ function showRankings(){
    plot.scrollBy({left:Number(d.scroll)*step*Math.max(1,Math.floor((plot.clientWidth-20)/step))})
    return
   }
+  if(id==='retrySites'){siteError=false;siteLoad=null;calculate();return}
   if(id==='retry'){loadError=false;calculate();return}
   if(d.entity){
    if(university===(d.entity==='universities'))return

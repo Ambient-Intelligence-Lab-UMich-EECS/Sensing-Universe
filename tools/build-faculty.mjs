@@ -425,31 +425,47 @@ for(const p of bibliography.papers){
  const date=p.published||String(p.venue.year)
  for(const a of p.authors){
   if(!authors.has(a.orcid))continue
-  const names=a.inst.map(i=>bibliography.institutions[i]?.name).filter(Boolean)
+  const institutions=a.inst.map(i=>bibliography.institutions[i]).filter(Boolean)
+  const names=institutions.map(i=>i.name).filter(Boolean)
   if(!names.length)names.push(...a.affiliations.filter(Boolean))
   if(!names.length)continue
   const previous=lastByline.get(a.orcid)
-  if(!previous||date>previous.date)lastByline.set(a.orcid,{date,names:new Set(names)})
-  else if(date===previous.date)for(const name of names)previous.names.add(name)
+  if(previous&&date<previous.date)continue
+  const entry=previous?.date===date?previous:{date,names:new Set(),countries:new Set()}
+  for(const name of names)entry.names.add(name)
+  for(const inst of institutions)if(inst.country)entry.countries.add(inst.country)
+  lastByline.set(a.orcid,entry)
  }
+}
+// Attach only the countries supported by the same records as the displayed
+// affiliation. A missing location never borrows an older job or a coauthor's.
+function place(name,source,date,codes){
+ const countries=[...new Set(codes)].filter(c=>/^[A-Z]{2}$/.test(c)).sort()
+ return {affiliation:[name,source,date],countries}
 }
 function affiliation(oid){
  const job=records[oid]
- if(job)return [(index.schools[job.id]||schools[job.id])[0],job.url?'University profile':'ORCID',job.checked||snapshot]
+ if(job){
+  const [name,country]=index.schools[job.id]||schools[job.id]
+  return place(name,job.url?'University profile':'ORCID',job.checked||snapshot,[country])
+ }
  // Include non-faculty and industry appointments. Keep ties, including
  // concurrent open roles whose starting dates were both left blank.
  const open=(jobs.get(oid)||[]).filter(([org,title,start,end])=>
   org?.trim()&&start<=snapshot&&(!end||end>=snapshot.slice(0,end.length))&&!secondary(title||''))
   .sort((a,b)=>b[2].localeCompare(a[2]))
  if(open.length){
-  const names=new Set(open.filter(j=>j[2]===open[0][2]).map(([org,,,,,country])=>{
-   const id=resolve(org,country,false)
-   return index.schools[id]?.[0]||org.trim()
-  }))
-  return [[...names].join(' / '),'ORCID',snapshot]
+  const names=new Set(),countries=new Set()
+  for(const [org,,start,,,country] of open){
+   if(start!==open[0][2])break
+   const school=index.schools[resolve(org,country,false)]
+   names.add(school?.[0]||org.trim())
+   countries.add(country||school?.[1])
+  }
+  return place([...names].join(' / '),'ORCID',snapshot,countries)
  }
  const paper=lastByline.get(oid)
- if(paper)return [[...paper.names].join(' / '),'Paper',paper.date]
+ if(paper)return place([...paper.names].join(' / '),'Paper',paper.date,paper.countries)
 }
 const sites={},totals={}
 for(const oid of authors.keys()){
@@ -484,8 +500,8 @@ for(const oid of authors.keys()){
   r.home=best.home
   r.homeSource=best.homeSource
  }
- const place=affiliation(oid)
- if(r.home||r.dblp||place)sites[oid]={home:r.home,homeSource:r.homeSource,dblp:r.dblp,affiliation:place}
+ const location=affiliation(oid)
+ if(r.home||r.dblp||location)sites[oid]={home:r.home,homeSource:r.homeSource,dblp:r.dblp,...location}
  const kind=r.homeSource||'profile only'
  totals[kind]=(totals[kind]||0)+1
 }

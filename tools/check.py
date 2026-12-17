@@ -33,6 +33,29 @@ assert len(library) == len(papers)
 assert {p['key'] for p in library} == set(papers)
 profiles = {a['orcid'] for p in papers.values() for a in p['authors'] if a.get('orcid')}
 assert profiles == {oid for p in library for _, oid in p['authors'] if oid}
+
+
+# Regional author ranks use the same affiliation as the author label. Faculty
+# should be in the same country in both ranking tabs.
+def catalog_index(filename, variable):
+    script = read('pages/catalog/' + filename + '.js')
+    return json.loads(script.split('window.' + variable + '=', 1)[1].strip().removesuffix(';'))
+
+
+sites = catalog_index('author-sites', 'authorSites')
+faculty = catalog_index('faculty', 'facultyIndex')
+schools = {**faculty['schools'], **catalog_index('universities', 'universityIndex')['schools']}
+for oid, site in sites.items():
+    if site.get('affiliation'):
+        codes = site['countries']
+        assert codes == sorted(set(codes)), oid
+        assert all(len(c) == 2 and c.isascii() and c.isalpha() and c.isupper() for c in codes), oid
+    else:
+        assert not site.get('countries'), oid
+for oid, job in faculty['records'].items():
+    country = schools[job['id']][1]
+    assert sites[oid]['countries'] == ([country] if country else []), oid
+
 manifest = json.loads(read('semantic/manifest.json'))
 for section in ['universe', 'world']:
     meta = manifest[section]
