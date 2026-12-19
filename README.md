@@ -2,6 +2,8 @@
 
 An interactive map and library of ubiquitous and wearable sensing research from the Ambient Intelligence Lab at the University of Michigan.
 
+[Explore Sensing Universe](https://ambient-intelligence-lab-umich-eecs.github.io/Sensing-Universe/) · [Quarterly updates and release history](UPDATES.md) · [Paper selection and rankings](METHODOLOGY.md) · [Suggest a paper](https://ambient-intelligence-lab-umich-eecs.github.io/Sensing-Universe/pages/universe/index.html#suggest)
+
 ## Local preview
 
 Run `python3 tools/preview.py` from this directory. Visit [the homepage](http://127.0.0.1:8765/), [the graph](http://127.0.0.1:8765/pages/universe/), [the paper library](http://127.0.0.1:8765/Sensing-Universe.html), [History](http://127.0.0.1:8765/pages/history/index.html) and [Overview](http://127.0.0.1:8765/Sensing-Statistics.html) or [Sensing World](http://127.0.0.1:8765/pages/world/index.html#home). The server listens only on the loopback interface. Use HTTP so that the search worker and 3D models can load.
