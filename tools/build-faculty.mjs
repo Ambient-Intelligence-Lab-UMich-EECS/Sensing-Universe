@@ -1,4 +1,4 @@
-// Usage: node tools/build-faculty.mjs /private/tmp/employments.jsonl [--fetch]
+// Usage: node tools/build-faculty.mjs /path/to/employments.jsonl [--fetch]
 // Use a new empty cache for a fresh snapshot. --fetch resumes an interrupted run.
 // Keep the .urls and .dblp sidecars beside the private employment cache.
 // --sites-only refreshes author links and affiliation labels without changing faculty rankings.
@@ -226,8 +226,8 @@ Tongji Medical College, Huazhong University of Science and Technology|Huazhong U
  if(ids?.size===1)aliases.set(normalize(name),ids)
 }
 function faculty(title){
- if(!title||/\b(?:guest|student|intern|candidate|assistant to|supervision|supervised|postdoc|postdoctoral)\b|助理研究员|博士后/i.test(title))return false
- return /\b(?:professor|professorship|professeur|professeure|profesor|professora|professorin|prof|lecturer|reader|professore)\b|教授|讲师|講師|^(?:(?:tenure.track|teaching|research) )?faculty(?: member)?(?: emeritus| emerita)?$/i.test(title)
+ if(!title||/\b(?:guest|student|intern|candidate|assistant to|supervision|supervised|postdoc|postdoctoral)\b|\u52a9\u7406\u7814\u7a76\u5458|\u535a\u58eb\u540e/i.test(title))return false
+ return /\b(?:professor|professorship|professeur|professeure|profesor|professora|professorin|prof|lecturer|reader|professore)\b|\u6559\u6388|\u8bb2\u5e08|\u8b1b\u5e2b|^(?:(?:tenure.track|teaching|research) )?faculty(?: member)?(?: emeritus| emerita)?$/i.test(title)
 }
 const snapshot=fs.statSync(cache).mtime.toISOString().slice(0,10)
 // Current appointments may be at schools absent from the historical bylines.
@@ -249,7 +249,7 @@ function resolve(org,country,register=true){
  schools[id]??=[name,country,[],[]]
  return id
 }
-const secondary=title=>/adjunct|visiting|honora?ry|retired|part[ -]?time|partime|courtesy|affiliate[d]? prof|兼职|客座|荣誉|名誉/i.test(title)
+const secondary=title=>/adjunct|visiting|honora?ry|retired|part[ -]?time|partime|courtesy|affiliate[d]? prof|\u517c\u804c|\u5ba2\u5ea7|\u8363\u8a89|\u540d\u8a89/i.test(title)
 const records={},missing=[],inactive=[],audit=[]
 for(const [oid,name] of authors){
  if(!jobs.has(oid)){missing.push(oid);continue}
@@ -503,8 +503,8 @@ for(const oid of authors.keys()){
  offer(homepageOverrides.get(oid),homepageSources.get(oid)||'reviewed',10,true)
  if(r.url&&!notPersonal.test(r.url))offer(r.url,'university',9)
  for(const [label,raw] of websites.get(oid)||[]){
-  if(/\blab(?:oratory)?\b|research group|department|project|publication|blog|company|institute website|^group|实验室/i.test(label))continue
-  offer(raw,'ORCID',/homepage|personal|webpage|home page|个人/i.test(label)?8:5)
+  if(/\blab(?:oratory)?\b|research group|department|project|publication|blog|company|institute website|^group|\u5b9e\u9a8c\u5ba4/i.test(label))continue
+  offer(raw,'ORCID',/homepage|personal|webpage|home page|\u4e2a\u4eba/i.test(label)?8:5)
  }
  const matching=profiles.get(oid)||[]
  if(matching.length===1){

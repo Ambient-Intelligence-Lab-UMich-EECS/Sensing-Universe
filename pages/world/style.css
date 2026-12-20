@@ -83,7 +83,7 @@ button, select, input { font: inherit; color: inherit; }
 /* the spaces wrap onto as many lines as they need: no scroll bar (the user, 2026-11-13: "no drag bar for the scenarios") */
 /* the spaces as icon tiles, in their groups: each group's label over its row of tiles */
 /* sixteen tiles in one row at 1400 px (76 px each, 12 px between groups) */
-.tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 12px; align-items: flex-start; } /* centred on the page, each wrapped row too (the user, 2026-11-17: "上面的菜单能不能重新居中一下") */
+.tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 12px; align-items: flex-start; } /* centred on the page, each wrapped row too */
 .tab-group { display: grid; gap: 7px; min-width: 0; }
 .tg-label { font: 600 10.5px/1.2 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding: 0 2px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .tg-row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -160,7 +160,7 @@ button, select, input { font: inherit; color: inherit; }
 .tip[hidden] { display: none; }
 
 /* the guide */
-.guide { display: grid; gap: 10px; align-content: start; min-width: 0; } /* as tall as what it holds, no scroll bar of its own (the user, 2026-11-17: "KG不要上下拖动的bar"): the page scrolls */
+.guide { display: grid; gap: 10px; align-content: start; min-width: 0; } /* as tall as what it holds, no scroll bar of its own: the page scrolls */
 .guide h3 { font-size: 20px; }
 .guide h4 { font: 600 11px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 8px 0 0; }
 .guide h4 small { font: 11px var(--mono); letter-spacing: 0; margin-left: 4px; }
@@ -181,7 +181,7 @@ button, select, input { font: inherit; color: inherit; }
 .g-ph .go { margin-left: auto; color: var(--muted); }
 /* a room's or a thing's papers as a graph (the Sensing World page's "Same use, other setups"): the hub in the middle,
    device-free papers left, device-based right, a dot in the paper's modality's colour, ringed when simulated here */
-/* ---- the side graph (redesigned 2026-11-17, the user: "重新设计一下KG的页面" … "不好看"): one kind of block for a
+/* ---- the side graph: one kind of block for a
    paper in both views, soft tinted bars for sensors and targets, a dark pill for what is open, plain small headings,
    thin lines in each paper's modality colour ---- */
 .kg { display: grid; gap: 12px; }

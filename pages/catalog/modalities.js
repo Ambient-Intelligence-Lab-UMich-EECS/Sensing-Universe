@@ -9,8 +9,8 @@ const SensingModalities = (() => {
   const extra = typeof SensingModalityReview === 'undefined' ? null : SensingModalityReview.get(key)
   if (extra) return {values:extra.modalities, extra}
   const reason = inputs?.length
-   ? ['The data tags describe what was recorded. The sensor or input type is unclear.', '数据标签说明了记录内容，尚无法确定采集设备或输入模态。']
-   : ['The available labels do not identify a confirmed input modality.', '现有标注不足以确认输入模态。']
+   ? ['The data tags describe what was recorded. The sensor or input type is unclear.']
+   : ['The available labels do not identify a confirmed input modality.']
   return {values:[unknown], reason}
  }
  return {modalities, unknown, isModality, forPaper, filters:[...modalities,unknown]}

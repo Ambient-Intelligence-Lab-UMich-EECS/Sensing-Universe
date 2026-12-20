@@ -131,3 +131,39 @@ for card in library:
             if paper['ours'][tag] == missing:
                 assert field in annotation['review'], card['key']
 print(f"{counts['multimodal']:,} multimodal papers. {counts['review']:,} papers have fields to verify.")
+
+# Cross-view release invariants. Counts may change every quarter.
+import re
+import struct
+actual = set(papers)
+stars = catalog_index('stars', 'SensingStars', 'home')
+assert len(stars) == len(actual) and {r[0] for r in stars} == actual
+scope = catalog_index('scope', 'SensingScope')
+assert scope['authors'] == len(profiles) and scope['papers'] == len(actual)
+assert sum(scope['annual']) == len(actual)
+assert all(n == sum(x['venue']['year'] == year for x in papers.values())
+           for year, n in enumerate(scope['annual'], scope['from']))
+assert set(faculty['records']) <= profiles
+assert set(sites) <= profiles
+assert faculty['checked'] + len(faculty['inactive']) + len(faculty['missing']) == len(profiles)
+for card in library:
+    p = papers[card['key']]
+    assert card['authors'] == [[a['name'], a.get('orcid') or ''] for a in p['authors']]
+    assert (card['doi'] or '').lower() == (p['doi'] or '').lower()
+    assert (card['year'], card['venue']) == (p['venue']['year'], p['venue']['short'])
+with (root/'pages/history/phrases.bin').open('rb') as f:
+    header = json.loads(f.read(struct.unpack('<I', f.read(4))[0]))
+    assert set(header['offsets']) == actual and len(f.read()) == header['end'] * 4
+assert embedded('Conference-Coverage.html', 'imwut-data') == embedded('IMWUT-Coverage.html')
+for name in ['Sensing-Universe.html','Conference-Coverage.html','IMWUT-Coverage.html','Sensing-Statistics.html']:
+    html = read(name)
+    assert 'id="lang"' not in html and 'lang="en"' in html and 'lang=zh' not in html, name
+# Preserve original scholarly titles, including Japanese characters in Satori.
+for folder in [root, root/'pages', root/'statistics']:
+    paths = folder.glob('*') if folder == root else folder.rglob('*')
+    for path in paths:
+        if path.suffix not in {'.html', '.js', '.css', '.json', '.csv'}:
+            continue
+        content = path.read_text(encoding='utf-8-sig').replace('Satori 悟り','Satori')
+        assert not re.search(r'[\u3400-\u9fff]', content), f'Check public English text in {path}'
+print('English pages, graph, rankings, history and overview data agree.')

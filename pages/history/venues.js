@@ -22,8 +22,8 @@ async function readVenueDetails(){
  }
  const conferences=payload('data'),journal=payload('imwut-data')
  const matched=new Map()
- for(const [id,doi,,year,venue,issue,reason,translation,source,db] of conferences.records.concat(journal.records)){
-  matched.set(id,{doi:clean(doi),year,venue,issue,reason,translation,source,db})
+ for(const [id,doi,,year,venue,issue,reason,,source,db] of conferences.records.concat(journal.records)){
+  matched.set(id,{doi:clean(doi),year,venue,issue,reason,source,db})
  }
  const linked=records.filter(r=>r.matched)
  if(matched.size!==linked.length||!linked.every(r=>{
@@ -33,7 +33,7 @@ async function readVenueDetails(){
  for(const r of linked){
   const d=matched.get(r.id)
   r.detail=d
-  r.search+=' '+norm([d.reason,d.translation].join(' '))
+  r.search+=' '+norm(d.reason||'')
  }
  issueCounts=journal.counts.map(([year,,issue,pub])=>({year,issue,pub}))
  const issues=[...new Set(issueCounts.map(r=>r.issue))].sort()

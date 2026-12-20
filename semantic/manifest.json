@@ -38,22 +38,23 @@
   "vector_weight": 2
  },
  "universe": {
-  "json": "universe-5bc15b038e.json",
-  "bin": "universe-d1fde59a04.bin",
-  "rows": 4078,
+  "json": "universe-26d3234b36.json",
+  "bin": "universe-7532c81604.bin",
+  "rows": 5582,
   "dims": 384,
-  "abstracts": 4078,
-  "kb_sha256": "6a8d0edad263921ef8d5487bbf748edc4c631741aa1090804609f65495f81bc9",
+  "abstracts": 5582,
+  "kb_sha256": "a491ac0ac37ba107ceff8797391f51b5da454cfcefec6e5de56d0f5b46965299",
   "kb_form": "public-cards"
  },
  "world": {
-  "json": "world-0d65286d00.json",
-  "bin": "world-c3d1a69412.bin",
-  "rows": 1666,
+  "json": "world-8934cfebc6.json",
+  "bin": "world-aa9d2e164d.bin",
+  "rows": 1647,
   "dims": 384,
-  "papers": 1217,
+  "papers": 1203,
   "spaces": 16,
-  "source_sha256": "857cdfaa5ecaad5db81c4e54ba6cde670ca9fa4607568815cfeda84968487ea8"
+  "source_sha256": "244c4f5566d081b52da46a678ac91691f37d299929cfe6d5cf46be98a3a939e1",
+  "source_form": "pages/world/app.js"
  },
  "upstream": {
   "what": "Sense2Sim_Universe: searching the Sensing Universe and World by meaning (senseweaver-models tools/semantic)",

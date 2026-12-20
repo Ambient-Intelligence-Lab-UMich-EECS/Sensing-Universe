@@ -2,6 +2,11 @@
 const SensingNav=(()=>{
  const base=new URL('../../',document.currentScript.src)
  const root=document.documentElement
+ const current=new URL(location.href)
+ if(current.searchParams.has('lang')){
+  current.searchParams.delete('lang')
+  history.replaceState(history.state,'',current.href)
+ }
  let initial=new URLSearchParams(location.search).get('theme')
  try{
   // New visits to the homepage start at night. A manual choice follows this tab.

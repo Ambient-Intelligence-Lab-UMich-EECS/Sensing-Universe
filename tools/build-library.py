@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh the embedded public library from a bilingual Sensing Universe catalog."""
+"""Refresh the embedded public library in English from the local Sensing Universe catalog."""
 import argparse
 import json
 from pathlib import Path
@@ -17,20 +17,15 @@ def read_dataset(doc, element):
 def public_papers(catalog):
     """Construct fresh records, carrying over only public bibliographic fields."""
     records = read_dataset(catalog, 'dataset')['old']
-    locale = read_dataset(catalog, 'locale-zh')
-    for pos, paper in enumerate(records):
+    for paper in records:
         if paper['status'] not in ('listed', 'additional'):
             continue
-        changes = locale['changes']['old'].get(str(pos), {})
 
-        def localized(field):
-            values = [paper.get(field) or '']
-            if field in changes:
-                delta = changes[field]
-                # The bilingual catalog stores a phrase ID or a literal replacement.
-                values.append(delta[0] if isinstance(delta, list) else locale['phrases'][delta])
-            assert all(isinstance(x, str) for x in values)
-            return values
+        def english(field):
+            text = paper.get(field) or ''
+            if not isinstance(text, str) or re.search(r'[\u3400-\u9fff]', text):
+                raise ValueError(f'Check the English {field} for {paper["key"]}')
+            return [text]
 
         authors = []
         for author in paper['authors']:
@@ -53,7 +48,7 @@ def public_papers(catalog):
             'doi': (paper.get('doi') or '').lower(),
             'title': paper['title'], 'year': paper['year'], 'venue': paper['venue'],
             'authors': authors, 'mode': mode, 'families': sense['modalities'],
-            'application': localized('application'), 'signal': localized('signal')
+            'application': english('application'), 'signal': english('signal')
         }
 
 
@@ -126,9 +121,13 @@ def build_universities(items):
             by_paper[item['key']] = matches
             for ids in matches:
                 used.update(ids)
+
+    def aliases(values):
+        return [value for value in values if not re.search(r'[\u3400-\u9fff]', value)]
+
     index = {
         'schools': {k: [schools[k]['name'], schools[k]['country'],
-                        schools[k]['acronyms'], schools[k]['alternatives']] for k in sorted(used)},
+                        aliases(schools[k]['acronyms']), aliases(schools[k]['alternatives'])] for k in sorted(used)},
         'papers': by_paper,
     }
     body = json.dumps(index, ensure_ascii=False, separators=(',', ':'))
@@ -141,7 +140,7 @@ def build_universities(items):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--rankings-only', action='store_true', help='Refresh only the university ranking index')
-    parser.add_argument('catalog', type=Path, nargs='?', help='Input bilingual catalog, outside this site')
+    parser.add_argument('catalog', type=Path, nargs='?', help='Input catalog, outside this site')
     args = parser.parse_args()
     if args.rankings_only:
         build_universities(read_dataset(OUTPUT.read_text(encoding='utf-8'), 'papers-data'))

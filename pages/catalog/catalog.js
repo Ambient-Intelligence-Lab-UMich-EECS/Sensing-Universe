@@ -57,7 +57,7 @@ const Catalog = (() => {
       history.replaceState(null,'',url)
     }
   })
-  // A static signal trace. Reuse the same paths when switching languages or views.
+  // A static signal trace. Reuse the same paths when switching views.
   const traces = Array.from({length:22},(_,i)=>{
     const y=i*3
     return '<path stroke="currentColor" stroke-width="'+(i%5===0?3:1.7)+'" stroke-dasharray=".1 6" d="M0 '+(27+y)+' C130 '+(108-y)+' 145 '+(130-1.8*y)+' 235 '+(52-.64*y)+' S360 '+(18+1.8*y)+' 455 '+(70-y*.7)+' S560 '+(26+y)+' 640 '+(52+y)+'"/>'
