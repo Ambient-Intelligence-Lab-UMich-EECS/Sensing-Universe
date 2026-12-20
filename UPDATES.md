@@ -10,6 +10,8 @@ We close each quarter on March 31, June 30, September 30 and December 31 in Ann 
 
 ## What we check
 
+We compare the papers and fractional credit for every ORCID with the collection under the default years, all years and a selected venue. We check the author table, faculty rosters, university totals and exports. Each release verifies the normal public links and the version served by the preview.
+
 The public site and downloads use English. We keep scholarly names and titles in their published form. Each release uses one set of paper keys across Universe, Rankings, History and Overview. We verify the search results, author credits, citation and yearly data, venue totals and CSV exports against that set.
 
 We check each venue's program or proceedings. Posters, demos, companion material, design exhibitions, workshop contributions and other ancillary tracks stay outside both the collection and the research denominator. We check candidate decisions against the published papers by DOI and key. A match to an existing proposal must still receive a decision.
@@ -28,6 +30,7 @@ Each quarterly release entry will give the cutoff and publication dates, separat
 
 | Date | Change |
 |---|---|
+| December 20, 2026 | Added separate counts and links for ranked papers and the full collection in both rankings. The ranked list and its CSV preserve the publication filters. Older open tabs can detect a new release. Linked six bylines and followed two ORCID redirects. The collection now has 9,828 distinct ORCID iDs. |
 | December 20, 2026 | Added 1,531 research papers from the earlier candidate list and removed 27 ancillary contributions. Corrected a conference paper linked to a demo, aligned publication totals with the research tracks and rebuilt all four views and English exports. The library now includes 5,582 papers. |
 | December 19, 2026 | Added 593 papers from 2000–2011 and removed 9 under the venue policy. The collection now has 4,078 papers. Rebuilt the search and citation indexes, checked abstract quality, aligned multimodal counts and updated author profiles. Rankings and Statistics now open on 2016–2026 and roll forward each year. |
 | December 18, 2026 | Published the quarterly review schedule and selection and ranking methods. The collection and ranking data are unchanged. |

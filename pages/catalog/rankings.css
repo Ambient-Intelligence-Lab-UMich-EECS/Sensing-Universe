@@ -332,6 +332,15 @@
 }
 .sr .memberLinks.row {justify-content:flex-start;gap:5px 14px;padding-top:8px;border-top:1px solid var(--line);margin:8px 0 3px;font:12px/1.4 var(--font)}
 .memberLinks a:last-child {margin-left:auto}
+.paperLinks {display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;flex-basis:100%}
+.paperLinks .rankedLink {font-weight:600;font-size:13px}
+.paperLinks .fullLink {color:var(--text-2)}
+.rankedPapers {max-width:970px;margin:auto;overflow-wrap:anywhere}
+.rankedPapers .intro {padding-bottom:14px;border-bottom:1px solid var(--line);font-size:14px}
+.rankedPapers h1 {margin:14px 0 0}
+.rankedPapers .bar {margin-top:12px}
+#catalogRefresh {padding:9px 16px;background:var(--tint);text-align:center;font-size:14px}
+#catalogRefresh button {margin-left:6px}
 @media(max-width:680px){
  .memberBody {padding-inline:4px}
  .memberLinks a:last-child {margin-left:0}

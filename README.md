@@ -12,7 +12,7 @@ Run `python3 tools/preview.py` from this directory. Visit [the homepage](http://
 
 We focus on **ubiquitous sensing** and **wearable sensing**. We include studies that use sensor data to detect, understand, or infer the states, behaviors, or properties of people, objects, or environments. We review the sensing task described in the title and abstract, including work that uses machine learning or multiple input signals.
 
-The 2026-12-20 snapshot spans 1995–2026 and includes 5,582 papers across 30 venues, 12 sensing modalities and 44,770 citation links. Author affiliations refer directly to 1,291 distinct institutions. The paper library and author ranking use 9,829 distinct ORCID iDs. An incomplete or ambiguous author identity stays unlinked. Joint multimodal counts require at least two confirmed input modalities used together. Descriptive data tags alone do not establish a second modality.
+The 2026-12-20 snapshot spans 1995–2026 and includes 5,582 papers across 30 venues, 12 sensing modalities and 44,770 citation links. Author affiliations refer directly to 1,291 distinct institutions. The paper library and author ranking use 9,828 distinct ORCID iDs. An incomplete or ambiguous author identity stays unlinked. Joint multimodal counts require at least two confirmed input modalities used together. Descriptive data tags alone do not establish a second modality.
 
 Rankings and Statistics start ten years before the current year and include the current year. The default in 2026 is 2016–2026. Both endpoints can be changed.
 
@@ -30,7 +30,8 @@ Run `node tools/check-years.cjs` to check the default range and the next year wi
 - `python3 tools/rebuild-universe-search.py` regenerates the local search index. The script documents the required Python packages, Node version and optional abstract input. Keep private datasets outside this checkout.
 - `node tools/build-history-metrics.cjs` updates the homepage paper index, full collection counts and full-history input classifications and cross-venue links. Add `--check` to verify the generated files.
 - `node tools/build-history-phrases.cjs /path/to/private/kb.json` updates the History phrase index. The browser checks whole phrases against unordered fingerprints of abstract and keyword text. These fingerprints allow membership tests and do not provide encryption.
-- `python3 tools/check.py` checks the public subsets and links without using the network.
+- After the last library, ranking or affiliation change, run `node tools/check-rankings.cjs --stamp` to version the catalog and its dependencies together.
+- `python3 tools/check.py` checks the public subsets, links and catalog version offline. It also runs `node tools/check-rankings.cjs` to compare every ORCID's papers and fractional credit with the KB.
 
 ## Reading the sensing labels
 

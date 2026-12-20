@@ -2,6 +2,7 @@
 from pathlib import Path
 import csv
 import json
+import subprocess
 
 root = Path(__file__).resolve().parents[1]
 
@@ -167,3 +168,4 @@ for folder in [root, root/'pages', root/'statistics']:
         content = path.read_text(encoding='utf-8-sig').replace('Satori 悟り','Satori')
         assert not re.search(r'[\u3400-\u9fff]', content), f'Check public English text in {path}'
 print('English pages, graph, rankings, history and overview data agree.')
+subprocess.run(['node', str(root/'tools/check-rankings.cjs')], check=True)

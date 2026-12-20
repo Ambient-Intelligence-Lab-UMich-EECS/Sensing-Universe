@@ -31,6 +31,8 @@ Across the full publication inventory, **16.68%** measures the share of the trac
 
 ## Reading rankings
 
+Expand an author in either ranking to open the papers behind the displayed count. That list and its CSV use the same years, venues, modalities, data tags and signal use as the table. The separate **unfiltered** link shows every paper in this collection linked to the same ORCID, including earlier years. A region limits which authors or universities appear in the table.
+
 Rankings open on universities worldwide, sorted by **Adjusted**, with the same rolling window as Statistics. The default starts ten years before the current year in Ann Arbor and includes both endpoints. In 2026, that means 2016–2026. You can change either endpoint to explore older years. The year range filters papers. The affiliation reflects the latest reviewed snapshot, so moving institutions can change where earlier work receives credit.
 
 | Measure | Author | University |

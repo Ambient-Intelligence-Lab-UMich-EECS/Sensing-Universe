@@ -3,11 +3,115 @@
 // Count every byline position, even when the author has no ORCID or eligible role.
 function authorShare(paper){return 1/paper.authors.length}
 
+const catalogVersion=new URL(document.currentScript.src).searchParams.get('v')||''
+let authorPapers
+function papersFor(oid){
+ if(!authorPapers){
+  authorPapers=new Map()
+  for(const p of papers){
+   for(const id of new Set(p.authors.map(a=>a[1]).filter(Boolean))){
+    if(!authorPapers.has(id))authorPapers.set(id,[])
+    authorPapers.get(id).push(p)
+   }
+  }
+ }
+ return authorPapers.get(oid)||[]
+}
+
+// A tab can outlive its release. Offer an explicit refresh that preserves the
+// search and filters. Offline copies continue to work without a manifest.
+if(/^https?:$/.test(location.protocol)){
+ let lastCheck=0
+ async function checkCatalog(){
+  if(document.hidden||Date.now()-lastCheck<60000)return
+  lastCheck=Date.now()
+  try{
+   const response=await fetch('pages/catalog/release.json?t='+Math.floor(lastCheck/60000),{cache:'no-store'})
+   if(!response.ok)return
+   const {version}=await response.json()
+   if(!/^[0-9a-f]{16}$/.test(version)||version===catalogVersion||document.getElementById('catalogRefresh'))return
+   const notice=document.createElement('div')
+   notice.id='catalogRefresh'
+   notice.setAttribute('role','status')
+   notice.textContent='A new collection is available. '
+   const refresh=document.createElement('button')
+   refresh.textContent='Refresh papers and rankings'
+   refresh.onclick=()=>{
+    const url=new URL(location.href)
+    url.searchParams.set('v',version)
+    location.replace(url)
+   }
+   notice.append(refresh)
+   document.body.prepend(notice)
+  }catch{}
+ }
+ window.addEventListener('pageshow',checkCatalog)
+ document.addEventListener('visibilitychange',checkCatalog)
+}
+
+const ubi='UbiComp / IMWUT'
+const venueKey=v=>v==='UbiComp'||v==='IMWUT'?ubi:v
+function countInto(map,arr){for(const k of arr)map.set(k,(map.get(k)||0)+1)}
+
+// The table, faculty roster and linked paper list use the same publication
+// predicates. A regional filter limits people, never their publications.
+function rankPapers(rows,q,facets){
+ const from=Number(q.get('from')),to=Number(q.get('to')),mode=q.get('mode')
+ const values=k=>(q.get(k)||'').split(',').filter(Boolean)
+ const selected=q.has('signals')?values('signals'):modalityFilters
+ const signals=new Set(selected),tags=values('tags')
+ const venues=q.has('venues')?new Set(values('venues').map(venueKey)):null
+ const all=q.get('match')==='all'
+ return rows.filter(p=>{
+  if(p.year<from||p.year>to||(mode&&p.viewMode!==mode))return false
+  const venue=venueKey(p.venue),v=!venues||venues.has(venue)
+  if(facets&&v)countInto(facets.signals,p.families.filter(k=>tagKeys.includes(k)))
+  if(!tags.every(k=>p.families.includes(k)))return false
+  const s=all?selected.length>0&&selected.every(k=>p.modalities.includes(k)):p.modalities.some(k=>signals.has(k))
+  if(facets&&v)countInto(facets.signals,p.modalities)
+  if(facets&&s)countInto(facets.venues,[venue])
+  return v&&s
+ })
+}
+
+function paperCount(n){return number(n)+(n===1?' paper':' papers')}
+function libraryURL(oid,query){
+ const q=new URLSearchParams(query)
+ q.set('orcid',oid)
+ if(query)q.set('view','ranked')
+ if(catalogVersion)q.set('v',catalogVersion)
+ return 'Sensing-Universe.html?'+q
+}
+
+function showRankedPapers(oid){
+ const full=papersFor(oid)
+ current=rankPapers(full,params)
+ const author=getRanks(current).find(a=>a.oid===oid)
+ const name=author?.name||full[0]?.authors.find(a=>a[1]===oid)?.[0]||oid
+ const back=new URLSearchParams(params)
+ back.delete('orcid')
+ back.set('view','ranking')
+ back.set('q',oid)
+ const period=params.get('from')===params.get('to')?params.get('from'):params.get('from')+'–'+params.get('to')
+ const describe=(key,joiner)=>params.get(key)?.split(',').map(k=>labels[k]||k).join(joiner)
+ const filters=[period,describe('venues',' or ')||'All venues',
+  describe('signals',params.get('match')==='all'?' + ':' or ')||'All modalities',
+  describe('tags',' + '),modes[params.get('mode')]].filter(Boolean)
+ document.title=name+' · Ranked papers · Sensing Universe'
+ $('app').innerHTML=Catalog.header('ranking')+
+  '<section class="results rankedPapers"><div class="intro"><a href="Sensing-Universe.html?'+esc(back)+'">← Back to rankings</a>'+
+  '<h1>'+esc(name)+'</h1><p><strong>'+paperCount(current.length)+' in ranking</strong> · '+esc(filters.join(' · '))+'</p>'+
+  '<div class="bar"><a class="fullLink" href="'+esc(libraryURL(oid))+'">Full library · '+paperCount(full.length)+' · unfiltered →</a>'+
+  '<button class="primary" id="export">'+Catalog.icon('export')+'Export CSV</button></div></div>'+
+  '<div class="page"><span id="result" aria-live="polite"></span><div class="row"><button id="prev">Previous</button><button id="next">Next</button></div></div>'+
+  '<div id="list"></div><div class="page"><span id="tail"></span><div class="row"><button id="back">Previous</button><button id="more">Next</button><button id="up">Back to top ↑</button></div></div></section>'
+ document.querySelector('[data-tab="ranking"]').href='Sensing-Universe.html?'+back
+ render()
+}
+
 function showRankings(){
  const signalNames=modalityFilters.slice()
  const selectedTags=new Set([...(params.get('tags')||'').split(','),...(params.get('signals')||'').split(',')].filter(k=>tagKeys.includes(k)))
- const ubi='UbiComp / IMWUT'
- const venueKey=v=>v==='UbiComp'||v==='IMWUT'?ubi:v
  const venueList=[...new Set(venues.map(venueKey))]
  const groups=[
   ['Human–computer interaction',['CHI','UIST',ubi,'Pervasive','MobileHCI']],
@@ -90,16 +194,14 @@ function showRankings(){
   return 'style="--hue:'+palette[venueList.indexOf(k)%palette.length]+'"'
  }
  function dot(k,d){return '<i class="dot" '+color(k,d)+'></i>'}
- function countInto(map,arr){for(const k of arr)map.set(k,(map.get(k)||0)+1)}
  function breakdown(r,d){
   const m=new Map()
   for(const p of r.papers)countInto(m,keys(p,d))
   return [...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))
  }
- function save(){
-  const path=new URL(location.href),q=path.searchParams
-  const theme=q.get('theme')
-  path.search='?view=ranking'
+ function rankQuery(){
+  const q=new URLSearchParams({view:'ranking',from,to})
+  const theme=params.get('theme')
   if(!university)q.set('group','authors')
   if(region)q.set('region',region)
   if(theme)q.set('theme',theme)
@@ -107,18 +209,23 @@ function showRankings(){
   for(const d of Object.keys(dims))if(active[d].size!==dims[d].length)q.set(d,[...active[d]].join(','))
   if(selectedTags.size)q.set('tags',[...selectedTags].join(','))
   if(match==='all')q.set('match',match)
-  if(from!==defaultFrom)q.set('from',from)
-  if(to!==defaultTo)q.set('to',to)
   if(state.mode)q.set('mode',state.mode)
   if(state.rankfilter!=='adjusted')q.set('sort',state.rankfilter)
+  return q
+ }
+ function save(){
+  const path=new URL(location.href),q=rankQuery()
+  if(from===defaultFrom)q.delete('from')
+  if(to===defaultTo)q.delete('to')
   if(state.q)q.set('q',state.q)
+  path.search=q
   path.hash=''
   try{history.replaceState(null,'',path)}catch{}
  }
  function load(name){
   return new Promise(resolve=>{
    const script=document.createElement('script')
-   script.src='pages/catalog/'+name+'.js'
+   script.src='pages/catalog/'+name+'.js?v='+catalogVersion
    script.onload=script.onerror=resolve
    document.head.append(script)
   })
@@ -193,19 +300,8 @@ function showRankings(){
   return orderRanks([...groups.values()])
  }
  function calculate(){
-  scope=[]
-  const selectedSignals=[...active.signals],tags=[...selectedTags]
   for(const d of Object.keys(dims))facetCounts[d].clear()
-  for(const p of papers){
-   if(p.year<+from||p.year>+to||(state.mode&&p.viewMode!==state.mode))continue
-   const fs=families(p),v=active.venues.has(venueKey(p.venue))
-   if(v)countInto(facetCounts.signals,p.families.filter(k=>tagKeys.includes(k)))
-   if(!tags.every(k=>p.families.includes(k)))continue
-   const s=match==='all'?active.signals.size>0&&selectedSignals.every(k=>fs.includes(k)):fs.some(k=>active.signals.has(k))
-   if(v)countInto(facetCounts.signals,fs)
-   if(s)countInto(facetCounts.venues,[venueKey(p.venue)])
-   if(v&&s)scope.push(p)
-  }
+  scope=rankPapers(papers,rankQuery(),facetCounts)
   ranked=university?universityRanks():authorRanks()
   filterNames()
   facets()
@@ -248,7 +344,7 @@ function showRankings(){
     '</p><p>'+'We use reviewed university profiles first, then the most recently started faculty appointment on ORCID with no past end date. Emeritus faculty are included. We exclude visiting and adjunct roles, unresolved ties and authors without a linked ORCID. Public records can be incomplete or outdated.'+
     '</p><p>'+'A university sums only its ranked faculty members’ shares. Each university counts a paper once, even with several faculty coauthors. Matched papers have at least one ranked faculty author.':
    'All authors with an ORCID are eligible, regardless of faculty status. We use reviewed faculty profiles and open ORCID appointments. When neither is available, we show the latest affiliation listed on a paper in the collection (*). This may have changed.</p><p>Region uses the displayed affiliation. An author with several locations qualifies in each matching region and counts once per ranking. Authors without a known location appear only under Worldwide. Publication filters change paper counts, not affiliations. Expand a name for the source and profile links.')+
-   '</p><p>'+'Each paper counts once per modality and once in the combined total. Data tags describe the observations. Paper details link to evidence for supplemental modality labels. Ties share a rank. Search preserves ranks within your filters.'+'</p></details>'+
+   '</p><p>Open an author to see the exact papers counted under your filters. The full library link includes every year, venue and signal for the same ORCID.</p><p>Each paper counts once per modality and once in the combined total. Data tags describe the observations. Paper details link to evidence for supplemental modality labels. Ties share a rank. Search preserves ranks within your filters.</p></details>'+
    (university?'':'<span class="affiliationKey">* Latest paper affiliation</span>')+
    '</div><div id="list"></div><div class="page"><span id="result"></span>'+pager+'</div></section></div></div>'
  }
@@ -325,7 +421,11 @@ function showRankings(){
    '<div class="distReadout"><span>'+note+'</span><output></output></div></div>'
  }
  function libraryLink(a){
-  return '<a href="Sensing-Universe.html?orcid='+a.oid+'">'+'View all papers →'+'</a>'
+  const period=from===to?from:from+'–'+to
+  const total=papersFor(a.oid).length
+  return '<div class="paperLinks"><a class="rankedLink" href="'+esc(libraryURL(a.oid,rankQuery()))+'">'+
+   'View '+paperCount(a.n)+' in ranking · '+period+' →</a>'+
+   '<a class="fullLink" href="'+esc(libraryURL(a.oid))+'">'+(total===1?'Full library · 1 paper':'View all '+paperCount(total))+' · unfiltered →</a></div>'
  }
  function byline(p,oid){
   const ids=window.universityIndex.papers[p.key]?.[p.authors.findIndex(([,id])=>id===oid)]
