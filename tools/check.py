@@ -37,8 +37,8 @@ assert profiles == {oid for p in library for _, oid in p['authors'] if oid}
 
 # Regional author ranks use the same affiliation as the author label. Faculty
 # should be in the same country in both ranking tabs.
-def catalog_index(filename, variable):
-    script = read('pages/catalog/' + filename + '.js')
+def catalog_index(filename, variable, directory='catalog'):
+    script = read(f'pages/{directory}/{filename}.js')
     return json.loads(script.split('window.' + variable + '=', 1)[1].strip().removesuffix(';'))
 
 
@@ -93,6 +93,10 @@ for journal, name in [(True, 'IMWUT'), (False, 'Conference')]:
 print(f"{len(papers):,} papers, {len(profiles):,} ORCIDs, {db['links']:,} citation links. Coverage lists match.")
 
 # Counts, graph labels and the library must use the same input roles.
+metrics = catalog_index('metrics', 'HistoryMetrics', 'history')
+display = set(metrics['multi'])
+assert display <= set(papers)
+aliases = set()
 counts = {'multimodal': 0, 'review': 0}
 for card in library:
     paper = papers[card['key']]
@@ -105,7 +109,19 @@ for card in library:
     assert (card['mode'] == 'multi') == joint, card['key']
     assert (paper['ours']['modality'] == 'Multimodal') == joint, card['key']
     assert 'abstract' not in paper and 'evidence' not in paper
-    counts['multimodal'] += int(joint)
+    if card['key'] in display:
+        assert joint
+    counts['multimodal'] += int(card['key'] in display)
+    targets = [ref for ref in paper['refs'] if papers[ref]['venue']['short'] != paper['venue']['short']]
+    assert metrics['crossTargets'].get(card['key'], []) == targets
+    assert metrics['cross'].get(card['key'], 0) == len(targets)
+    other_dois = (paper.get('xref') or {}).get('doi_aliases', [])
+    assert card.get('doiAliases', []) == other_dois
+    for other in other_dois:
+        assert other.lower() not in doi and other.lower() not in aliases
+        aliases.add(other.lower())
+        if paper['venue']['short'] == 'IPSN' and other.startswith('10.1109/'):
+            assert paper['doi'].startswith('10.1145/')
     annotation = paper.get('annotation') or {}
     if annotation:
         counts['review'] += int(bool(annotation['review']))

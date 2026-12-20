@@ -12,19 +12,23 @@ Run `python3 tools/preview.py` from this directory. Visit [the homepage](http://
 
 We focus on **ubiquitous sensing** and **wearable sensing**. We include studies that use sensor data to detect, understand, or infer the states, behaviors, or properties of people, objects, or environments. We review the sensing task described in the title and abstract, including work that uses machine learning or multiple input signals.
 
-The 2026-12-16 snapshot spans 1995–2026 and includes 3,494 papers across 33 venues, 12 sensing modalities and 21,927 citation links. Author affiliations refer directly to 1,061 distinct institutions. The paper library and author ranking use 7,411 distinct ORCID iDs. An incomplete or ambiguous author identity stays unlinked. A joint multimodal paper uses at least two identified signal families as inputs.
+The 2026-12-19 snapshot spans 1995–2026 and includes 4,078 papers across 30 venues, 12 sensing modalities and 24,324 citation links. Author affiliations refer directly to 1,061 distinct institutions. The paper library and author ranking use 7,717 distinct ORCID iDs. An incomplete or ambiguous author identity stays unlinked. Joint multimodal counts require at least two confirmed input modalities used together. Descriptive data tags alone do not establish a second modality.
 
-In 2012–2026, the library contains 3,438 papers. A total of 3,149 DOIs match 18,879 publications from the tracked venues. The overall coverage is the fraction of those publications represented in the library. See [venue totals](statistics/by-venue.csv), [annual totals](statistics/by-year.csv) and [publication records](statistics/publication-scope.csv).
+Rankings and Statistics start ten years before the current year and include the current year. The default in 2026 is 2016–2026. Both endpoints can be changed.
+
+In 2012–2026, the library contains 3,430 papers. A total of 3,149 DOIs match 18,879 publications from the tracked venues. The overall coverage is the fraction of those publications represented in the library. See [venue totals](statistics/by-venue.csv), [annual totals](statistics/by-year.csv) and [publication records](statistics/publication-scope.csv).
 
 The graph uses the original Sense2Sim Hub paper keys for deep links, including `pages/universe/index.html#chen2021magx`. The [public data](kb.json) omit the review queue and full abstracts. The graph embeds a copy to keep basic browsing available without a separate data request. Sensing World retains the original curated environments. Some scene references have external article links only. See [model credits and licences](CREDITS.md).
 
 ## Refreshing a local snapshot
 
+Run `node tools/check-years.cjs` to check the default range and the next year with a temporary dataset.
+
 - `python3 tools/update-universe.py --hub /path/to/Hub/pages/universe/index.html` imports an updated Hub graph. Without the flag it synchronizes the graph from the public JSON file.
 - `python3 tools/build-library.py /path/to/local/Sensing-Universe.html` imports the bilingual library and rankings from the local catalog.
 - `python3 tools/update-reports.py /path/to/local` copies the cumulative reports and statistics tables.
 - `python3 tools/rebuild-universe-search.py` regenerates the local search index. The script documents the required Python packages, Node version and optional abstract input. Keep private datasets outside this checkout.
-- `node tools/build-history-metrics.cjs` updates the homepage paper index, full collection counts and the paper subsets for the 2012–2026 venue report. Add `--check` to verify the generated files.
+- `node tools/build-history-metrics.cjs` updates the homepage paper index, full collection counts and full-history input classifications and cross-venue links. Add `--check` to verify the generated files.
 - `node tools/build-history-phrases.cjs /path/to/private/kb.json` updates the History phrase index. The browser checks whole phrases against unordered fingerprints of abstract and keyword text. These fingerprints allow membership tests and do not provide encryption.
 - `python3 tools/check.py` checks the public subsets and links without using the network.
 
@@ -35,4 +39,4 @@ Each paper has one primary position in the graph. The **Input families** filter 
 - The cross-family count requires `sensing.mode` to be `joint` and at least two different named input families. Training signals, reference measurements, alternatives, unconfirmed channels and sensors used only for comparison do not contribute. The individual signals keep their roles.
 - `sensing.fusion` distinguishes physical channels, combinations with digital logs, and combinations involving named measurements such as gaze without a known underlying sensor. Digital logs include keystrokes and app activity. Digitizing an acoustic waveform preserves its acoustic classification.
 - Scenario describes where the device is used. Scene describes the process or object being modeled. Use describes the sensing task. Under Physics, **Recorded data** identifies the input data when sensor physics is unspecified. A measured quantity alone does not establish the transducer. Model ratings require their own assessment.
-- `annotation.source` records the basis for this check. Older papers were checked for signal use. Their other classifications were carried forward. The local search index includes abstract embeddings for all 3,494 listed papers. Source text and provenance remain in the local review library. `annotation.review` lists unresolved fields, and `annotation.physics` indicates the level of detail. An empty review list means the automated checks found no outstanding issue.
+- `annotation.source` records the basis for this check. Older papers were checked for signal use. Their other classifications were carried forward. The local search index includes abstract embeddings for all 4,078 listed papers. Source text and provenance remain in the local review library. `annotation.review` lists unresolved fields, and `annotation.physics` indicates the level of detail. An empty review list means the automated checks found no outstanding issue.

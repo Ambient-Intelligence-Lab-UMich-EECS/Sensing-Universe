@@ -10,8 +10,8 @@ function showRankings(){
  const venueKey=v=>v==='UbiComp'||v==='IMWUT'?ubi:v
  const venueList=[...new Set(venues.map(venueKey))]
  const groups=[
-  ['Human–computer interaction',['CHI','UIST',ubi,'MobileHCI','IUI','ITS']],
-  ['Mobile Computing',['MobiCom','MobiSys','SenSys','IPSN','ISWC','MobiHoc','SECON']],
+  ['Human–computer interaction',['CHI','UIST',ubi,'Pervasive','MobileHCI']],
+  ['Mobile Computing',['MobiCom','MobiSys','SenSys','IPSN','ISWC']],
   ['Networks & systems',['NSDI','SIGCOMM','INFOCOM','ICDCS','CoNEXT','RTSS']],
   ['Security & privacy',['CCS','USENIX Security','NDSS','S&P']],
   ['Vision & graphics',['CVPR','ICCV','ECCV','SIGGRAPH']],
@@ -65,8 +65,9 @@ function showRankings(){
  const entity=()=>university?'Current university':'Author'
  const entityCountLabel=()=>university?(rows.length===1?'university':'universities'):(rows.length===1?'author':'authors')
  const fmt=(v,k)=>k==='adjusted'?v.toFixed(2):number(v)
- const yearValues=years.map(String)
- const defaultFrom=yearValues.includes('2011')?'2011':yearValues.at(-1)
+ const firstYear=years.at(-1),lastYear=years[0]
+ const yearValues=Array.from({length:lastYear-firstYear+1},(_,i)=>String(lastYear-i))
+ const [defaultFrom,defaultTo]=SensingYears.range(firstYear,lastYear).map(String)
  const valid=(k,values,fallback)=>values.includes(params.get(k))?params.get(k):fallback
  const active={}
  for(const d of Object.keys(dims)){
@@ -74,7 +75,7 @@ function showRankings(){
   active[d]=new Set(dims[d].filter(k=>requested.includes(k)))
  }
  if(!active.signals.size&&selectedTags.size&&params.get('signals')!=='')active.signals=new Set(signalNames)
- let dim=valid('by',Object.keys(dims),'signals'),to=valid('to',yearValues,yearValues[0])
+ let dim=valid('by',Object.keys(dims),'signals'),to=valid('to',yearValues,defaultTo)
  let from=valid('from',yearValues,+to<+defaultFrom?yearValues.at(-1):defaultFrom)
  if(+from>+to)[from,to]=[to,from]
  let match=valid('match',['any','all'],'any')
@@ -107,7 +108,7 @@ function showRankings(){
   if(selectedTags.size)q.set('tags',[...selectedTags].join(','))
   if(match==='all')q.set('match',match)
   if(from!==defaultFrom)q.set('from',from)
-  if(to!==yearValues[0])q.set('to',to)
+  if(to!==defaultTo)q.set('to',to)
   if(state.mode)q.set('mode',state.mode)
   if(state.rankfilter!=='adjusted')q.set('sort',state.rankfilter)
   if(state.q)q.set('q',state.q)
@@ -585,7 +586,7 @@ function showRankings(){
   else if(d.sort)$('rankfilter').value=state.rankfilter=d.sort
   else if(id==='reset'){
    for(const k of Object.keys(dims))active[k]=new Set(dims[k])
-   selectedTags.clear();region='';from=defaultFrom;to=yearValues[0];state.mode=state.q='';match='any';state.rankfilter='adjusted';mount()
+   selectedTags.clear();region='';from=defaultFrom;to=defaultTo;state.mode=state.q='';match='any';state.rankfilter='adjusted';mount()
   }else return
   calculate()
  })

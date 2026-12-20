@@ -23,14 +23,20 @@ for(const p of papers){
 }
 const summary={from,to,annual,papers:papers.length,modalities:[...inputs].sort(),venues:[...venues].sort(),
  authors:authors.size,institutions:affiliations.size}
-// The DOI comparison and paper filters have a narrower publication window.
-const sample=new Map(papers.filter(p=>p.venue.year>=2012&&p.venue.year<=2026).map(p=>[p.key,p]))
-const multi=[],cross={}
+// Keep the complete graph here. The selected interval constrains both ends
+// of an edge in Overview, independently of the verified DOI inventories.
+const sample=new Map(papers.map(p=>[p.key,p]))
+const multi=[],cross={},crossTargets={}
 for(const [key,p] of sample){
- if(p.sensing.mode==='joint'&&new Set(p.sensing.modalities).size>1)multi.push(key)
+ // A recorded-data tag such as Spatial does not confirm a second input modality.
+ if(p.sensing.mode==='joint'&&new Set(p.sensing.modalities.filter(taxonomy.isModality)).size>1)multi.push(key)
  for(const ref of p.refs){
   const target=sample.get(ref)
-  if(target && p.venue.short!==target.venue.short)cross[key]=(cross[key]||0)+1
+  if(target && p.venue.short!==target.venue.short){
+   const targets=crossTargets[key] ||= []
+   targets.push(ref)
+   cross[key]=targets.length
+  }
  }
 }
 function output(file,id,data){
@@ -40,7 +46,7 @@ function output(file,id,data){
  else fs.writeFileSync(dest,js)
 }
 output('catalog/scope','SensingScope',summary)
-output('history/metrics','HistoryMetrics',{multi,cross})
+output('history/metrics','HistoryMetrics',{multi,cross,crossTargets})
 // Keep the landing page independent of the full graph and its search model.
 const stars=papers.map(p=>[p.key,p.name,p.venue.year,p.venue.short]).sort((a,b)=>a[2]-b[2])
 output('home/stars','SensingStars',stars)

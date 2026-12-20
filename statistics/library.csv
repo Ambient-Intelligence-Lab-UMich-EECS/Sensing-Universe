@@ -1156,30 +1156,22 @@ liang2014gaussstones,10.1145/2642918.2647384,GaussStones: shielded magnetic tang
 gong2021metasense,10.1145/3472749.3474806,MetaSense: Integrating Sensing Capabilities into Mechanical Metamaterial,2021,UIST,,1
 huang2015dualobservable,10.1145/2807442.2807506,Leveraging Dual-Observable Input for Fine-Grained Thumb Interaction Using Forearm EMG,2015,UIST,,1
 yang2025rethink,10.14722/ndss.2025.230691,ReThink: Reveal the Threat of Electromagnetic Interference on Power Inverters,2025,NDSS,,0
-liu2015wifi,10.1145/2746285.2746303,Tracking Vital Signs During Sleep Leveraging Off-the-shelf WiFi,2015,MobiHoc,,0
 abdelnasser2015wigest,10.1109/infocom.2015.7218525,WiGest: A ubiquitous WiFi-based gesture recognition system,2015,INFOCOM,,0
-mujibiya2013sound,10.1145/2512349.2512821,The sound of touch: on-body touch and gesture sensing based on transdermal ultrasound propagation,2013,ITS,,0
 xiao2014toffee,10.1145/2628363.2628383,"Toffee: enabling ad hoc, around-device interaction with acoustic time-of-arrival correlation",2014,MobileHCI,,1
 amesaka2019earcanal,10.1145/3341163.3347747,Facial expression recognition using ear canal transfer function,2019,ISWC,,1
 qian2018acousticcardio,10.1109/infocom.2018.8485978,Acousticcardiogram: Monitoring Heartbeats using Acoustic Signals on Smart Devices,2018,INFOCOM,,0
 wang2017phasebeat,10.1109/icdcs.2017.206,PhaseBeat: Exploiting CSI Phase Data for Vital Sign Monitoring with Commodity WiFi Devices,2017,ICDCS,,0
 shangguan2016polardraw,10.1145/2999572.2999601,Leveraging Electromagnetic Polarization in a Two-Antenna Whiteboard in the Air,2016,CoNEXT,,0
-liu2017vibsense,10.1109/sahcn.2017.7964907,VibSense: Sensing Touches on Ubiquitous Surfaces through Vibration,2017,SECON,,0
 liu2014wisleep,10.1109/rtss.2014.30,Wi-Sleep: Contactless Sleep Monitoring via WiFi Signals,2014,RTSS,,0
 zhao2019rfavatar,10.1109/iccv.2019.01021,Through-Wall Human Mesh Recovery Using Radio Signals,2019,ICCV,,0
 huang2014shake,10.1109/infocom.2014.6847959,Shake and walk: Acoustic direction finding and fine-grained indoor localization using smartphones,2014,INFOCOM,,0
 feng2019wimi,10.1109/icdcs.2019.00075,WiMi: Target Material Identification with Commodity Wi-Fi Devices,2019,ICDCS,,0
 sahni2014tongue,10.1145/2634317.2634322,The tongue and ear interface: a wearable system for silent speech recognition,2014,ISWC,,1
-qian2017widar,10.1145/3084041.3084067,Widar: Decimeter-Level Passive Tracking via Velocity Monitoring with Commodity Wi-Fi,2017,MobiHoc,,0
-abdelnasser2015ubibreathe,10.1145/2746285.2755969,UbiBreathe: A Ubiquitous non-Invasive WiFi-based Breathing Estimator,2015,MobiHoc,,0
 wang2019personinwifi,10.1109/iccv.2019.00555,Person-in-WiFi: Fine-Grained Person Perception Using WiFi,2019,ICCV,,0
-yang2016mmvital,10.1145/2942358.2942381,Monitoring vital signs using millimeter wave,2016,MobiHoc,,0
 niu2018virtual,10.1145/3281411.3281425,Boosting fine-grained activity sensing by embracing wireless multipath effects,2018,CoNEXT,,0
-zhang2016tapskin,10.1145/2992154.2992187,TapSkin: Recognizing On-Skin Input for Smartwatches,2016,ITS,,0
 li2019rfid,10.1109/infocom.2019.8737592,Towards Physical-Layer Vibration Sensing with RFIDs,2019,INFOCOM,,0
 liu2021neuropose,10.1145/3442381.3449890,NeuroPose: 3D Hand Pose Tracking using EMG Wearables,2021,WWW,,0
 hu2022milliear,10.1109/infocom48880.2022.9796940,MILLIEAR: Millimeter-wave Acoustic Eavesdropping with Unconstrained Vocabulary,2022,INFOCOM,,0
-sun2021teethtap,10.1145/3397481.3450645,TeethTap: Recognizing Discrete Teeth Gestures Using Motion and Acoustic Sensing on an Earpiece,2021,IUI,,0
 han2014wifall,10.1109/infocom.2014.6847948,WiFall: Device-free fall detection by wireless networks,2014,INFOCOM,,0
 lu2018lippass,10.1109/infocom.2018.8486283,LipPass: Lip Reading-based User Authentication on Smartphones Leveraging Acoustic Signals,2018,INFOCOM,,0
 nguyen2016breathing,10.1109/infocom.2016.7524402,Continuous and fine-grained breathing volume monitoring from afar using wireless signals,2016,INFOCOM,,0
