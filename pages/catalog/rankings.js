@@ -51,6 +51,12 @@ if(/^https?:$/.test(location.protocol)){
 
 const ubi='UbiComp / IMWUT'
 const venueKey=v=>v==='UbiComp'||v==='IMWUT'?ubi:v
+// An omitted filter follows the preset. An empty value explicitly selects none.
+function rankVenueKeys(value=null){
+ if(value==='all')return null
+ const names=value===null?SensingRankingVenues:value.split(',').filter(Boolean)
+ return new Set(names.map(venueKey))
+}
 function countInto(map,arr){for(const k of arr)map.set(k,(map.get(k)||0)+1)}
 
 // The table, faculty roster and linked paper list use the same publication
@@ -60,7 +66,7 @@ function rankPapers(rows,q,facets){
  const values=k=>(q.get(k)||'').split(',').filter(Boolean)
  const selected=q.has('signals')?values('signals'):modalityFilters
  const signals=new Set(selected),tags=values('tags')
- const venues=q.has('venues')?new Set(values('venues').map(venueKey)):null
+ const venues=rankVenueKeys(q.get('venues'))
  const all=q.get('match')==='all'
  return rows.filter(p=>{
   if(p.year<from||p.year>to||(mode&&p.viewMode!==mode))return false
@@ -94,7 +100,9 @@ function showRankedPapers(oid){
  back.set('q',oid)
  const period=params.get('from')===params.get('to')?params.get('from'):params.get('from')+'–'+params.get('to')
  const describe=(key,joiner)=>params.get(key)?.split(',').map(k=>labels[k]||k).join(joiner)
- const filters=[period,describe('venues',' or ')||'All venues',
+ const selected=rankVenueKeys(params.get('venues'))
+ const venueScope=!params.has('venues')?'CSRankings venues':!selected?'All venues':[...selected].join(' or ')||'No venues'
+ const filters=[period,venueScope,
   describe('signals',params.get('match')==='all'?' + ':' or ')||'All modalities',
   describe('tags',' + '),modes[params.get('mode')]].filter(Boolean)
  document.title=name+' · Ranked papers · Sensing Universe'
@@ -113,8 +121,10 @@ function showRankings(){
  const signalNames=modalityFilters.slice()
  const selectedTags=new Set([...(params.get('tags')||'').split(','),...(params.get('signals')||'').split(',')].filter(k=>tagKeys.includes(k)))
  const venueList=[...new Set(venues.map(venueKey))]
+ const preset=rankVenueKeys()
+ const defaultVenues=venueList.filter(v=>preset.has(v))
  const groups=[
-  ['Human–computer interaction',['CHI','UIST',ubi,'Pervasive','MobileHCI']],
+  ['Human–computer interaction',['CHI','UIST',ubi,'MobileHCI']],
   ['Mobile Computing',['MobiCom','MobiSys','SenSys','IPSN','ISWC']],
   ['Networks & systems',['NSDI','SIGCOMM','INFOCOM','ICDCS','CoNEXT','RTSS']],
   ['Security & privacy',['CCS','USENIX Security','NDSS','S&P']],
@@ -173,11 +183,13 @@ function showRankings(){
  const yearValues=Array.from({length:lastYear-firstYear+1},(_,i)=>String(lastYear-i))
  const [defaultFrom,defaultTo]=SensingYears.range(firstYear,lastYear).map(String)
  const valid=(k,values,fallback)=>values.includes(params.get(k))?params.get(k):fallback
- const active={}
- for(const d of Object.keys(dims)){
-  const requested=params.has(d)?params.get(d).split(',').map(k=>d==='venues'?venueKey(k):k):dims[d]
-  active[d]=new Set(dims[d].filter(k=>requested.includes(k)))
+ const requestedVenues=rankVenueKeys(params.get('venues'))
+ const requestedSignals=params.has('signals')?params.get('signals').split(','):signalNames
+ const active={
+  venues:new Set(venueList.filter(v=>!requestedVenues||requestedVenues.has(v))),
+  signals:new Set(signalNames.filter(s=>requestedSignals.includes(s)))
  }
+ const usingPreset=()=>active.venues.size===defaultVenues.length&&defaultVenues.every(v=>active.venues.has(v))
  if(!active.signals.size&&selectedTags.size&&params.get('signals')!=='')active.signals=new Set(signalNames)
  let dim=valid('by',Object.keys(dims),'signals'),to=valid('to',yearValues,defaultTo)
  let from=valid('from',yearValues,+to<+defaultFrom?yearValues.at(-1):defaultFrom)
@@ -206,7 +218,8 @@ function showRankings(){
   if(region)q.set('region',region)
   if(theme)q.set('theme',theme)
   if(dim==='venues')q.set('by',dim)
-  for(const d of Object.keys(dims))if(active[d].size!==dims[d].length)q.set(d,[...active[d]].join(','))
+  if(!usingPreset())q.set('venues',active.venues.size===venueList.length?'all':[...active.venues].join(','))
+  if(active.signals.size!==signalNames.length)q.set('signals',[...active.signals].join(','))
   if(selectedTags.size)q.set('tags',[...selectedTags].join(','))
   if(match==='all')q.set('match',match)
   if(state.mode)q.set('mode',state.mode)
@@ -338,7 +351,9 @@ function showRankings(){
    '<div class="bar summary"><div id="totals" aria-live="polite"></div><div class="row">'+(university?'<button class="plain" id="facultyExport">'+'Faculty CSV'+'</button>':'')+'<button class="plain" id="reset">'+'Reset'+'</button></div></div>'+
    '<div class="rankMeta"><div class="row" id="scopeChips"></div>'+
    '<details class="method"><summary>'+'How rankings work'+'</summary><p>'+
-   'Adjusted follows the <a href="https://csrankings.org/faq.html" target="_blank" rel="noopener noreferrer">CSRankings</a> counting rule. Each of the N listed authors receives 1/N credit, including authors without an ORCID.'+'</p><p>'+
+   'By default, we count sensing papers from <a href="https://csrankings.org/" target="_blank" rel="noopener noreferrer">CSRankings venues</a> in our library over a rolling 10-year span ('+defaultFrom+'–'+defaultTo+', both endpoints included). '+
+   'Change the years or choose <strong>Venues → All</strong> to include every venue. Reset restores the defaults.</p><p>'+
+   'Sensing Universe calculates these rankings independently. Adjusted follows the <a href="https://csrankings.org/faq.html" target="_blank" rel="noopener noreferrer">CSRankings counting rule</a>. Each of the N listed authors receives 1/N credit, including authors without an ORCID.</p><p>'+
    (university?
     'Region uses the current university’s location. Ranks and faculty coverage are recalculated within the selected region. The year range filters publication dates. Each faculty member’s papers follow them to their current university, including work published elsewhere. Expand a name for modality and venue distributions.'+
     '</p><p>'+'We use reviewed university profiles first, then the most recently started faculty appointment on ORCID with no past end date. Emeritus faculty are included. We exclude visiting and adjunct roles, unresolved ties and authors without a linked ORCID. Public records can be incomplete or outdated.'+
@@ -352,6 +367,7 @@ function showRankings(){
   const items=dims[dim],set=active[dim]
   $('scopeChips').innerHTML=Object.keys(dims).map(d=>{
    const chosen=[...active[d]]
+   if(d==='venues'&&usingPreset())return '<button data-clear="venues" title="Include all venues" aria-label="Clear CSRankings venues and include all venues">CSRankings venues ×</button>'
    if(chosen.length===dims[d].length&&(d==='venues'||match==='any'))return ''
    const requireAll=d==='signals'&&match==='all'
    const caption=chosen.length&&chosen.length<=3?chosen.map(label).join(requireAll?' + ':' / '):
@@ -373,11 +389,15 @@ function showRankings(){
   const tagsOpen=$('tagFilters')?.open||selectedTags.size
   const extra='<details id="tagFilters" class="dataTags"'+(tagsOpen?' open':'')+'><summary>'+'Data tags'+'</summary><p>'+'Require all selected tags'+'</p>'+
    tagKeys.map(k=>'<div class="choice"><label><input type="checkbox" data-tag="'+esc(k)+'" '+(selectedTags.has(k)?'checked':'')+'>'+esc(label(k))+'</label><small>'+number(facetCounts.signals.get(k)||0)+'</small></div>').join('')+'</details>'
-  const focus=document.activeElement,keep=focus.closest('#picker')?['tag','item','group','open','only'].find(k=>k in focus.dataset):null
+  const focus=document.activeElement,keep=focus.closest('#picker')?['tag','item','group','open','only','bulk'].find(k=>k in focus.dataset):null
   const y=$('picker').scrollTop
-  $('picker').innerHTML='<div class="bar bulk"><div class="row"><button class="plain" data-bulk="all">'+'All'+'</button><button class="plain" data-bulk="none">'+'None'+'</button></div>'+
-   (dim==='signals'?'<select id="match" aria-label="'+'Modality matching'+'">'+options([['any','Any selected'],['all','All selected']],match)+'</select>':'<small>'+'Papers'+'</small>')+'</div>'+
-   (dim==='signals'?items.map(item).join('')+extra:buckets.map(group).join(''))
+  const venueButtons=[['csrankings','CSRankings',usingPreset()],['all','All',set.size===items.length],['none','None',!set.size]]
+  $('picker').innerHTML=dim==='signals'?
+   '<div class="bar bulk"><div class="row"><button class="plain" data-bulk="all">All</button><button class="plain" data-bulk="none">None</button></div>'+
+   '<select id="match" aria-label="Modality matching">'+options([['any','Any selected'],['all','All selected']],match)+'</select></div>'+items.map(item).join('')+extra:
+   '<div class="bar bulk"><div class="venuePresets" role="group" aria-label="Venue presets">'+
+   venueButtons.map(([key,text,on])=>'<button data-bulk="'+key+'" aria-pressed="'+on+'">'+text+'</button>').join('')+
+   '</div><small>Papers</small></div>'+buckets.map(group).join('')
   for(const box of document.querySelectorAll('[data-group]')){
    const ks=buckets[box.dataset.group][1]
    box.checked=ks.every(k=>set.has(k));box.indeterminate=!box.checked&&ks.some(k=>set.has(k))
@@ -681,11 +701,13 @@ function showRankings(){
   if(id==='prev'||id==='next'){index+=id==='next'?1:-1;renderRows();$('totals').scrollIntoView();return}
   if('clearTags'in d){selectedTags.clear()}
   else if(d.clear){active[d.clear]=new Set(dims[d.clear]);if(d.clear==='signals')match='any'}
+  else if(d.bulk==='csrankings')active.venues=new Set(defaultVenues)
   else if(d.bulk){active[dim]=new Set(d.bulk==='all'?dims[dim]:[]);if(dim==='signals')match='any'}
   else if(d.only)active[dim]=new Set([d.only])
   else if(d.sort)$('rankfilter').value=state.rankfilter=d.sort
   else if(id==='reset'){
-   for(const k of Object.keys(dims))active[k]=new Set(dims[k])
+   active.venues=new Set(defaultVenues)
+   active.signals=new Set(signalNames)
    selectedTags.clear();region='';from=defaultFrom;to=defaultTo;state.mode=state.q='';match='any';state.rankfilter='adjusted';mount()
   }else return
   calculate()

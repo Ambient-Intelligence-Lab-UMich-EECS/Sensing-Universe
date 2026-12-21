@@ -37,7 +37,7 @@ const env=vm.createContext({
   return {textContent:payload}
  }}
 })
-for(const script of ['years','modality-review','modalities','orcid-aliases','rankings']){
+for(const script of ['years','modality-review','modalities','orcid-aliases','ranking-venues','rankings']){
  vm.runInContext(read('pages/catalog/'+script+'.js'),env,{filename:script+'.js'})
 }
 const api=vm.runInContext(code+'\n;({papers,papersFor,getRanks,rankPapers,libraryURL,years,SensingYears,oidOf,orcidAliases})',env)
@@ -79,7 +79,16 @@ function check(from,to,extra={},test=()=>true){
  }
  return want
 }
-const full=check(low,high), recent=check(start,end)
+const preset = new Set(vm.runInContext('SensingRankingVenues',env))
+const represented = new Set(kb.map(p=>p.venue.short))
+assert(!represented.has('Pervasive'),'Standalone Pervasive proceedings are excluded')
+for(const v of preset)assert(represented.has(v),'Missing default venue '+v)
+for(const v of ['CHI','UbiComp','IMWUT','MobiCom','MobiSys','SenSys'])assert(preset.has(v),v)
+for(const v of ['Pervasive','ISWC','IPSN','MobileHCI'])assert(!preset.has(v),v)
+const included = p=>preset.has(p.venue.short)
+const full=check(low,high,{venues:'all'}), recent=check(start,end,{},included)
+check(low,high,{},included)
+check(start,end,{venues:'all'})
 for(const [old,canonical] of api.orcidAliases){
  assert(!full.has(old),'Retired ORCID still ranked '+old)
  assert.equal(api.oidOf('https://orcid.org/'+old),canonical)
@@ -100,4 +109,4 @@ assert.equal(matches({signals:'RF,Acoustic',match:'all'}),0)
 assert.equal(matches({signals:'RF,Acoustic',match:'any'}),1)
 for(const invalid of [{tags:'Behavioral'},{mode:'single'},{signals:''},{venues:''}])assert.equal(matches(invalid),0)
 const different=[...recent].filter(([id,r])=>full.get(id).papers.length!==r.papers.length).length
-console.log('Rankings',version,full.size,'ORCIDs,',recent.size,'in',start+'–'+end+',',different,'with other years. Paper sets and shares agree.')
+console.log('Rankings',version,full.size,'ORCIDs,',recent.size,'in',start+'–'+end+' at CSRankings venues,',different,'with papers outside these filters. Paper sets and shares agree.')

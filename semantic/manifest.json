@@ -38,12 +38,12 @@
   "vector_weight": 2
  },
  "universe": {
-  "json": "universe-26d3234b36.json",
-  "bin": "universe-7532c81604.bin",
-  "rows": 5582,
+  "json": "universe-9623205af2.json",
+  "bin": "universe-289c74b5c8.bin",
+  "rows": 5520,
   "dims": 384,
-  "abstracts": 5582,
-  "kb_sha256": "a491ac0ac37ba107ceff8797391f51b5da454cfcefec6e5de56d0f5b46965299",
+  "abstracts": 5520,
+  "kb_sha256": "0aeb727afd8b631ec85c4a312eccca630d9b12502f3e8eb0d7a057b1b8d7ea30",
   "kb_form": "public-cards"
  },
  "world": {
