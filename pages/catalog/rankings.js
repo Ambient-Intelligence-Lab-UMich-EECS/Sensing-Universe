@@ -348,11 +348,11 @@ function showRankings(){
    '<button id="showFilters" aria-controls="picker" aria-expanded="false">'+Catalog.icon('filter')+'Filters'+'</button>'+
    select('rankfilter','Rank by',labelsFor(metrics))+
    '<button class="primary" id="export">'+Catalog.icon('export')+'Export CSV'+'</button></div>'+
-   '<div class="bar summary"><div id="totals" aria-live="polite"></div><div class="row">'+(university?'<button class="plain" id="facultyExport">'+'Faculty CSV'+'</button>':'')+'<button class="plain" id="reset">'+'Reset'+'</button></div></div>'+
+   '<div class="bar summary"><div id="totals" aria-live="polite"></div><div class="row">'+(university?'<button class="plain" id="facultyExport">Faculty CSV</button>':'')+'<button class="plain" id="fullLibrary" title="Include every year, venue and signal">Full library</button><button class="plain" id="reset">Reset</button></div></div>'+
    '<div class="rankMeta"><div class="row" id="scopeChips"></div>'+
    '<details class="method"><summary>'+'How rankings work'+'</summary><p>'+
    'By default, we count sensing papers from <a href="https://csrankings.org/" target="_blank" rel="noopener noreferrer">CSRankings venues</a> in our library over a rolling 10-year span ('+defaultFrom+'–'+defaultTo+', both endpoints included). '+
-   'Change the years or choose <strong>Venues → All</strong> to include every venue. Reset restores the defaults.</p><p>'+
+   'Choose <strong>Venues → All</strong> to keep your dates and include every venue. <strong>Full library</strong> includes all years, venues and signals. <strong>Reset</strong> restores the defaults.</p><p>'+
    'Sensing Universe calculates these rankings independently. Adjusted follows the <a href="https://csrankings.org/faq.html" target="_blank" rel="noopener noreferrer">CSRankings counting rule</a>. Each of the N listed authors receives 1/N credit, including authors without an ORCID.</p><p>'+
    (university?
     'Region uses the current university’s location. Ranks and faculty coverage are recalculated within the selected region. The year range filters publication dates. Each faculty member’s papers follow them to their current university, including work published elsewhere. Expand a name for modality and venue distributions.'+
@@ -543,9 +543,9 @@ function showRankings(){
  function renderRows(){
   const pages=Math.ceil(rows.length/pageSize)
   const keys=Object.keys(metrics)
-  $('totals').innerHTML=metric(entityCountLabel(),rows.length)+(university||region?
-    '<span><strong>'+number(covered)+'</strong> of '+number(scope.length)+' papers with ranked '+(university?'faculty':'authors')+'</span>':
-    metric('papers in scope',scope.length))
+  $('totals').innerHTML=metric(entityCountLabel(),rows.length)+
+    '<span><strong id="scopeCount" data-count="'+scope.length+'">'+number(scope.length)+'</strong> of '+number(papers.length)+' papers in scope</span>'+
+    (university||region?metric('with ranked '+(university?'faculty':'authors'),covered):'')
   $('done').textContent=('Show '+number(rows.length)+' '+entityCountLabel())
   $('prev').disabled=index===0;$('next').disabled=index+1>=pages;$('export').disabled=!rows.length
   $('result').textContent=pages?('Page '+(index+1)+' of '+pages):''
@@ -705,10 +705,15 @@ function showRankings(){
   else if(d.bulk){active[dim]=new Set(d.bulk==='all'?dims[dim]:[]);if(dim==='signals')match='any'}
   else if(d.only)active[dim]=new Set([d.only])
   else if(d.sort)$('rankfilter').value=state.rankfilter=d.sort
-  else if(id==='reset'){
-   active.venues=new Set(defaultVenues)
+  else if(id==='reset'||id==='fullLibrary'){
+   const full=id==='fullLibrary'
+   active.venues=new Set(full?venueList:defaultVenues)
    active.signals=new Set(signalNames)
-   selectedTags.clear();region='';from=defaultFrom;to=defaultTo;state.mode=state.q='';match='any';state.rankfilter='adjusted';mount()
+   selectedTags.clear();match='any';state.mode=''
+   from=full?String(firstYear):defaultFrom
+   to=full?String(lastYear):defaultTo
+   if(!full){region='';state.q='';state.rankfilter='adjusted'}
+   mount()
   }else return
   calculate()
  })

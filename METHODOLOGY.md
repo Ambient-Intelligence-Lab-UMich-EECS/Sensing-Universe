@@ -23,9 +23,19 @@ For comparisons with CSRankings, we apply its [research and length criteria](htt
 
 A candidate already on a review list still needs a decision. For each release, we reconcile approved papers with published keys and DOI aliases and check that excluded tracks remain absent. We check abstracts for incomplete text, unrelated content, duplicate text and publisher navigation. We consult the publisher or author manuscript to resolve flagged records when available.
 
+## Choosing years and venues
+
+Universe, Rankings, History and Overview use the same complete library. The default date range starts ten years before the current year in Ann Arbor and includes both endpoints. The venue filter starts with [CSRankings venues](https://csrankings.org/) represented in our library. It uses venue names only. Each view lets you change the years, select individual venues, include all venues and return to the defaults.
+
+| December 2026 snapshot | Papers in scope | DOI matches | Tracked publications |
+|---|---:|---:|---:|
+| Default venues, 2016–2026 | 3,658 | 3,452 | 14,641 |
+| All venues, 2016–2026 | 4,150 | 3,927 | 15,726 |
+| All venues, 1995–2026 | 5,520 | 4,660 | 18,820 |
+
 ## Reading coverage
 
-The full library and the venue analysis have different scopes. In the December 2026 snapshot, the library contains **5,520 papers** from 1995–2026. Of these, 4,927 fall in the 2012–2026 venue analysis window. Within that window, 4,660 library papers match the 18,820 publications on the [tracked publication list](statistics/publication-scope.csv) by DOI. For the 2016–2026 Overview window, the library contains 4,150 papers, including 3,927 matches to 15,726 tracked publications. Historical papers outside the inventory appear in the library and year counts without a coverage estimate.
+The full library and the venue analysis have different scopes. In the December 2026 snapshot, the library contains **5,520 papers** from 1995–2026. Of these, 4,927 fall in the 2012–2026 venue analysis window. Within that window, 4,660 library papers match the 18,820 publications on the [tracked publication list](statistics/publication-scope.csv) by DOI. Historical papers outside the inventory appear in the library and year counts without a coverage estimate.
 
 Across the full publication inventory, **24.76%** measures the share of the tracked publications represented in the library. The denominator includes research on other topics. This percentage cannot tell us how many relevant sensing papers remain undiscovered. Coverage stays blank when a venue has no verified publication total. See [venue counts](statistics/by-venue.csv) and [yearly counts](statistics/by-year.csv).
 
@@ -33,11 +43,11 @@ Across the full publication inventory, **24.76%** measures the share of the trac
 
 Expand an author in either ranking to open the papers behind the displayed count. That list and its CSV use the same years, venues, modalities, data tags and signal use as the table. The separate **unfiltered** link shows every paper in this collection linked to the same ORCID, including earlier years. A region limits which authors or universities appear in the table.
 
-Rankings open on universities worldwide, sorted by **Adjusted**. The default includes only the [CSRankings venues](https://csrankings.org/) represented in the collection. The venue filter selects publications by venue name. It does not apply the official ranking’s individual paper or faculty eligibility rules. UbiComp and IMWUT share one control. We exclude the standalone Pervasive proceedings and keep the joint UbiComp proceedings.
+Rankings open on universities worldwide, sorted by **Adjusted**. Our rankings use the local paper and faculty criteria described below. UbiComp and IMWUT share one control. We exclude the standalone Pervasive proceedings and keep the joint UbiComp proceedings.
 
-In 2016–2026 the preset includes 3,658 papers. **Venues → All** includes the eight supplementary venues and brings this total to 4,150 papers, the same period and scope shown in Overview. **Reset** restores the default venues and years.
+**Venues → All** includes the eight supplementary venues. **Full library** selects every venue and year. **Reset** restores the default venues and years.
 
-Rankings use the same rolling 10-year span as Statistics. The default starts ten years before the current year in Ann Arbor and includes both endpoints. In 2026, that means 2016–2026. You can change either endpoint to explore older years. The year range filters papers. The affiliation reflects the latest reviewed snapshot, so moving institutions can change where earlier work receives credit.
+The year range filters papers. The affiliation reflects the latest reviewed snapshot, so moving institutions can change where earlier work receives credit.
 
 | Measure | Author | University |
 |---|---|---|

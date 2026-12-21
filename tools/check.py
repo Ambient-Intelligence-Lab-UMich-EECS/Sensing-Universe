@@ -80,7 +80,11 @@ for section in ['universe', 'world']:
 assert set(json.loads(read('semantic/' + manifest['universe']['json']))['keys']) == set(papers)
 
 stats = embedded('Sensing-Statistics.html')
-assert {r[0] for r in stats['records']} == set(papers)
+assert len(stats['records']) == len(papers)
+assert {(r[0], r[3], r[4]) for r in stats['records']} == {
+    (key, paper['venue']['year'], paper['venue']['short'])
+    for key, paper in papers.items()
+}, 'Overview years or venues disagree with the released papers'
 with (root/'statistics/publication-scope.csv').open(encoding='utf-8-sig') as f:
     rows = list(csv.DictReader(f))
 assert len(rows) == sum(n for _, _, n, _ in stats['counts'])

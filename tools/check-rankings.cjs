@@ -11,6 +11,7 @@ const html = read(page)
 const asset = /((?:src|href)=")(pages\/catalog\/[\w-]+\.(?:js|css))(?:\?v=[\da-f]+)?"/g
 const files = [...html.matchAll(asset)].map(m=>m[2])
 assert(files.includes('pages/catalog/rankings.js'))
+for(const lib of ['years','ranking-venues']) assert(files.includes('pages/catalog/'+lib+'.js'))
 for(const name of ['author-sites','faculty','universities']) files.push('pages/catalog/'+name+'.js')
 const hash = createHash('sha256').update(html.replace(asset,'$1$2"'))
 for(const file of files)hash.update(file).update(read(file))
@@ -22,6 +23,26 @@ if(process.argv.includes('--stamp')){
  fs.writeFileSync(path.join(root,manifest),marker)
 }else{
  assert.ok(html===stamped && read(manifest)===marker,'Stale ranking assets. Run node tools/check-rankings.cjs --stamp')
+}
+
+// The graph, History and Overview also depend on the current publication scope.
+// Stamp each dependency separately so a change in a chart does not invalidate
+// unrelated assets. History uses a base URL at the site root.
+const shared = /((?:src|href)=")((?:pages\/|\.\.\/)(?:catalog\/(?:years|ranking-venues|scope)\.js|history\/(?:history\.(?:js|css)|metrics\.js)))(?:\?v=[\da-f]+)?"/g
+for(const view of ['pages/universe/index.html','pages/history/index.html','Sensing-Statistics.html']){
+ const source=read(view)
+ const seen=new Set()
+ const output=source.replace(shared,(_,attr,src)=>{
+  const file=src.replace(/^\.\.\//,'pages/')
+  seen.add(file)
+  const digest=createHash('sha256').update(read(file)).digest('hex').slice(0,16)
+  return attr+src+'?v='+digest+'"'
+ })
+ for(const lib of ['years','ranking-venues']) assert(seen.has('pages/catalog/'+lib+'.js'),view+' missing '+lib)
+ if(output!==source){
+  assert(process.argv.includes('--stamp'),view+' has stale assets. Run node tools/check-rankings.cjs --stamp')
+  fs.writeFileSync(path.join(root,view),output)
+ }
 }
 
 // Execute the real library and ranking functions with the published data,

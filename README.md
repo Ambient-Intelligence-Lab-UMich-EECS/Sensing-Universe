@@ -14,7 +14,7 @@ We focus on **ubiquitous sensing** and **wearable sensing**. We include studies 
 
 The 2026-12-20 snapshot spans 1995–2026 and includes 5,520 papers across 29 venues, 12 sensing modalities and 44,085 citation links. Author affiliations refer directly to 1,291 distinct institutions. The paper library and author ranking use 9,805 distinct ORCID iDs. An incomplete or ambiguous author identity stays unlinked. Joint multimodal counts require at least two confirmed input modalities used together. Descriptive data tags alone do not establish a second modality.
 
-Rankings and Statistics start ten years before the current year and include the current year. The default in 2026 is 2016–2026. Both endpoints can be changed. Rankings start with the [CSRankings venues](https://csrankings.org/) represented in this collection. Select **Venues → All** to include the supplementary venues. Statistics keeps all venues in scope.
+Universe, Rankings, History and Overview share the full collection and open with the same filters. In 2026, they show 3,658 papers from 2016–2026 at [CSRankings venues](https://csrankings.org/) represented in our library. The period starts ten years before the current year in Ann Arbor and includes both endpoints. Select all venues to see 4,150 papers in those years. Select all years as well to see all 5,520 papers. Each view supports custom years and venues. Reset returns to the rolling period and default venues.
 
 In 2012–2026, the library contains 4,927 papers. A total of 4,660 DOIs match 18,820 publications from the tracked venues. The overall coverage is the fraction of those publications represented in the library. See [venue totals](statistics/by-venue.csv), [annual totals](statistics/by-year.csv) and [publication records](statistics/publication-scope.csv).
 
@@ -30,7 +30,7 @@ Run `node tools/check-years.cjs` to check the default range and the next year wi
 - `python3 tools/rebuild-universe-search.py` regenerates the local search index. The script documents the required Python packages, Node version and optional abstract input. Keep private datasets outside this checkout.
 - `node tools/build-history-metrics.cjs` updates the homepage paper index, full collection counts and full-history input classifications and cross-venue links. Add `--check` to verify the generated files.
 - `node tools/build-history-phrases.cjs /path/to/private/kb.json` updates the History phrase index. The browser checks whole phrases against unordered fingerprints of abstract and keyword text. These fingerprints allow membership tests and do not provide encryption.
-- After the last library, ranking or affiliation change, run `node tools/check-rankings.cjs --stamp` to version the catalog and its dependencies together.
+- After rebuilding the four views and affiliations, run `node tools/check-rankings.cjs --stamp` to version the catalog and the shared filters used by all four pages.
 - `python3 tools/check.py` checks the public subsets, links and catalog version offline. It also runs `node tools/check-rankings.cjs` to compare every ORCID's papers and fractional credit with the KB.
 
 ## Reading the sensing labels

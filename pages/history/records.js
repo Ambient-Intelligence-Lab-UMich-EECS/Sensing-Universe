@@ -1,7 +1,7 @@
 // Project the current public snapshot off the UI thread. Keep the report payload independent.
 importScripts('../catalog/modality-review.js', '../catalog/modalities.js')
 async function readPapers() {
- const response = await fetch('../../kb.json')
+ const response = await fetch('../../kb.json', {cache:'no-cache'})
  if (!response.ok) throw new Error(response.status)
  const {papers} = await response.json()
  return papers.map(p => {
