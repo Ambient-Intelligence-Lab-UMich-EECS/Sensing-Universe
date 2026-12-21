@@ -2,6 +2,7 @@
 from pathlib import Path
 import csv
 import json
+from collections import Counter
 import subprocess
 
 root = Path(__file__).resolve().parents[1]
@@ -90,6 +91,27 @@ with (root/'statistics/publication-scope.csv').open(encoding='utf-8-sig') as f:
 assert len(rows) == sum(n for _, _, n, _ in stats['counts'])
 assert set(stats['inScope']) == doi & {r['DOI'].lower() for r in rows}
 assert len(stats['inScope']) == sum(n for _, _, _, n in stats['counts'])
+assert all((row[1] or '').lower() == (papers[row[0]].get('doi') or '').lower()
+           for row in stats['records']), 'Overview DOI differs from the public library'
+# Evidence for one paper does not establish the total for a whole conference.
+inventory = Counter((int(r['Year']), r['Venue']) for r in rows)
+linked = Counter((int(r['Year']), r['Venue']) for r in rows if r['Library key'])
+assert inventory == {(y, v): n for y, v, n, _ in stats['counts']}
+assert all(linked[y, v] == n for y, v, _, n in stats['counts'])
+for row in rows:
+    if row['Library key']:
+        item = papers[row['Library key']]
+        assert row['DOI'].lower() == item['doi'].lower()
+        assert (row['Venue'], int(row['Year'])) == (item['venue']['short'], item['venue']['year'])
+covered = {r['Library key'] for r in rows if r['Library key']}
+for key in papers.keys() - covered:
+    item = papers[key]
+    record = (item.get('xref') or {}).get('dblp')
+    if record and not record.startswith('journals/corr/'):
+        assert stats['sources'].get(key) == 'https://dblp.org/rec/' + record, key
+    else:
+        assert item.get('doi') or item.get('url'), key
+assert set(stats['sources']) <= papers.keys() - covered
 for journal, name in [(True, 'IMWUT'), (False, 'Conference')]:
     data = embedded(name + '-Coverage.html')
     assert {r[0] for r in data['records']} == {

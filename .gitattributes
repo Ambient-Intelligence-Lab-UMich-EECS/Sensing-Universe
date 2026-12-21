@@ -1,0 +1,2 @@
+# The publication exports use CSV record separators (CRLF).
+statistics/*.csv whitespace=cr-at-eol

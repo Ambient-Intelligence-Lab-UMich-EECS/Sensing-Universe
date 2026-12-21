@@ -30,7 +30,8 @@ Each quarterly release entry will give the cutoff and publication dates, separat
 
 | Date | Change |
 |---|---|
-| December 20, 2026 | Universe, Rankings, History and Overview now open on the same 3,658 papers for 2016–2026. All four views let you select individual years and venues or explore all 5,520 papers. History opens on all topics. |
+| December 20, 2026 | Overview now opens on all venues, shows one collected count and fits long year ranges on small screens. We checked 860 additional publication records, corrected six records and added 67 verified historical editions. The library still contains 5,520 papers. |
+| December 20, 2026 | Universe, Rankings, History and Overview initially opened on the same 3,658 papers for 2016–2026. All four views let you select individual years and venues or explore all 5,520 papers. History opens on all topics. |
 | December 20, 2026 | Rankings now open on a rolling ten-year span and the CSRankings venues represented in our library. The full collection remains available through the venue and year filters. We removed 62 papers from the standalone Pervasive conference, leaving 5,520 papers and 9,805 distinct ORCID iDs. UbiComp and IMWUT remain in scope. |
 | December 20, 2026 | Added separate counts and links for ranked papers and the full collection in both rankings. The ranked list and its CSV preserve the publication filters. Older open tabs can detect a new release. Linked six bylines and followed two ORCID redirects. The collection now has 9,828 distinct ORCID iDs. |
 | December 20, 2026 | Added 1,531 research papers from the earlier candidate list and removed 27 ancillary contributions. Corrected a conference paper linked to a demo, aligned publication totals with the research tracks and rebuilt all four views and English exports. The library now includes 5,582 papers. |

@@ -5,7 +5,7 @@ const HistoryPhrases=(()=>{
  const encode=new TextEncoder()
  let pending
  async function open(){
-  const response=await fetch('pages/history/phrases.bin')
+  const response=await fetch('pages/history/phrases.bin',{cache:'no-cache'})
   if(!response.ok) throw Error('Phrase index unavailable')
   const buffer=await response.arrayBuffer()
   const size=new DataView(buffer).getUint32(0,true)

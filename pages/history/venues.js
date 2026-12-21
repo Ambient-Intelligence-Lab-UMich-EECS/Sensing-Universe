@@ -11,7 +11,7 @@ function loadVenueDetails(){
  return venueRequest
 }
 async function readVenueDetails(){
- const response=await fetch('Conference-Coverage.html')
+ const response=await fetch('Conference-Coverage.html',{cache:'no-cache'})
  if(!response.ok)throw Error('Missing venue records')
  const html=await response.text()
  function payload(id){

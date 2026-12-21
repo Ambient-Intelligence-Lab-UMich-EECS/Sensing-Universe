@@ -25,19 +25,21 @@ A candidate already on a review list still needs a decision. For each release, w
 
 ## Choosing years and venues
 
-Universe, Rankings, History and Overview use the same complete library. The default date range starts ten years before the current year in Ann Arbor and includes both endpoints. The venue filter starts with [CSRankings venues](https://csrankings.org/) represented in our library. It uses venue names only. Each view lets you change the years, select individual venues, include all venues and return to the defaults.
+Universe, Rankings, History and Overview use the same complete library. The default date range starts ten years before the current year in Ann Arbor and includes both endpoints. Overview opens with all venues. Universe, Rankings and History open with [CSRankings venues](https://csrankings.org/) represented in our library. It uses venue names only. Each view lets you change the years, select individual venues, include all venues and return to the defaults.
 
 | December 2026 snapshot | Papers in scope | DOI matches | Tracked publications |
 |---|---:|---:|---:|
-| Default venues, 2016–2026 | 3,658 | 3,452 | 14,641 |
+| CSRankings venues, 2016–2026 | 3,658 | 3,452 | 14,641 |
 | All venues, 2016–2026 | 4,150 | 3,927 | 15,726 |
-| All venues, 1995–2026 | 5,520 | 4,660 | 18,820 |
+| All venues, 1995–2026 | 5,520 | 4,879 | 22,727 |
 
 ## Reading coverage
 
-The full library and the venue analysis have different scopes. In the December 2026 snapshot, the library contains **5,520 papers** from 1995–2026. Of these, 4,927 fall in the 2012–2026 venue analysis window. Within that window, 4,660 library papers match the 18,820 publications on the [tracked publication list](statistics/publication-scope.csv) by DOI. Historical papers outside the inventory appear in the library and year counts without a coverage estimate.
+**Collected** includes every library paper in the selected venues and years. A publication link can establish the identity of a paper even when no complete proceedings list is available. We checked all 860 papers outside the previous DOI inventory against the [DBLP snapshot](https://dblp.org/xml/), using publisher records to resolve discrepancies.
 
-Across the full publication inventory, **24.76%** measures the share of the tracked publications represented in the library. The denominator includes research on other topics. This percentage cannot tell us how many relevant sensing papers remain undiscovered. Coverage stays blank when a venue has no verified publication total. See [venue counts](statistics/by-venue.csv) and [yearly counts](statistics/by-year.csv).
+**Published** includes all eligible research papers on the [verified lists](statistics/publication-scope.csv), including work on other topics. We added 67 historical editions with 3,907 research papers and 219 library DOIs. We required a verified research track, no unresolved or inferred track boundaries and a DOI for every research paper in each added edition. The 2012–2026 lists are unchanged. The other 641 library papers have individual publication records and remain outside the percentage calculation.
+
+Across the full publication inventory, **21.47%** measures the share of the tracked publications represented in the library. A **Partial** label means that some collected papers fall outside the verified lists. Select the percentage to see which papers contribute. This percentage cannot tell us how many relevant sensing papers remain undiscovered. Coverage stays blank when a venue has no verified publication total. See [venue counts](statistics/by-venue.csv) and [yearly counts](statistics/by-year.csv).
 
 ## Reading rankings
 

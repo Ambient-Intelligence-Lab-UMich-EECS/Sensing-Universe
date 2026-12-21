@@ -28,7 +28,7 @@ if(process.argv.includes('--stamp')){
 // The graph, History and Overview also depend on the current publication scope.
 // Stamp each dependency separately so a change in a chart does not invalidate
 // unrelated assets. History uses a base URL at the site root.
-const shared = /((?:src|href)=")((?:pages\/|\.\.\/)(?:catalog\/(?:years|ranking-venues|scope)\.js|history\/(?:history\.(?:js|css)|metrics\.js)))(?:\?v=[\da-f]+)?"/g
+const shared = /((?:src|href)=")((?:pages\/|\.\.\/)(?:catalog\/(?:years|ranking-venues|scope)\.js|history\/(?:history\.(?:js|css)|(?:metrics|phrases|venues)\.js)))(?:\?v=[\da-f]+)?"/g
 for(const view of ['pages/universe/index.html','pages/history/index.html','Sensing-Statistics.html']){
  const source=read(view)
  const seen=new Set()

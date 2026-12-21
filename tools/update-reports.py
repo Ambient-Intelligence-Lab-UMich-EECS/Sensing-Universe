@@ -27,6 +27,7 @@ def check_text(value, record_id):
 
 
 datasets = {}
+kb = {p['key']: p for p in json.loads((ROOT/'kb.json').read_text(encoding='utf-8'))['papers']}
 for name in (overview, venues, journal):
     source = (src/name).read_text(encoding='utf-8')
     assert 'sensing-universe-candidates' not in source
@@ -36,6 +37,14 @@ for name in (overview, venues, journal):
     assert data['records'] and data['counts'] and data['date']
     if name == 'Sensing-Statistics.html':
         assert 'inScope' in data
+        inventory = set(data['inScope'])
+        data['sources'] = {}
+        for key, paper in sorted(kb.items()):
+            if (paper.get('doi') or '').lower() in inventory:
+                continue
+            record = (paper.get('xref') or {}).get('dblp')
+            if record and not record.startswith('journals/corr/'):
+                data['sources'][key] = 'https://dblp.org/rec/' + record
     else:
         assert data['journal'] == (name == 'IMWUT-Coverage.html')
     for row in data['records']:

@@ -37,6 +37,10 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port',type=int,default=8765)
     args=parser.parse_args()
-    with ThreadingHTTPServer(('127.0.0.1',args.port),Site) as server:
+    # A browser can request many scripts at once after a change of filters.
+    class PreviewServer(ThreadingHTTPServer):
+        request_queue_size = 64
+
+    with PreviewServer(('127.0.0.1',args.port),Site) as server:
         print('Local preview at http://127.0.0.1:%d/'%server.server_port,flush=True)
         server.serve_forever()
